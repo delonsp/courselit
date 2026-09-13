@@ -2,6 +2,7 @@ import {
     S3Client,
     PutObjectCommand,
     DeleteObjectCommand,
+    HeadObjectCommand,
 } from "@aws-sdk/client-s3";
 import { v4 as uuidv4 } from "uuid";
 
@@ -96,6 +97,17 @@ export async function deleteFile(fileKey: string): Promise<void> {
     });
 
     await s3Client.send(command);
+    // S3 may acknowledge deletion of a nonexistent key. Confirm the exact object
+    // is absent; authorization/network failures must not become success.
+    try {
+        await s3Client.send(
+            new HeadObjectCommand({ Bucket: bucket, Key: fileKey }),
+        );
+    } catch (err: any) {
+        if (err?.$metadata?.httpStatusCode === 404) return;
+        throw err;
+    }
+    throw new Error("Object still exists after deletion");
 }
 
 /**

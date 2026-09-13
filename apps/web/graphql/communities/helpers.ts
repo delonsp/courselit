@@ -13,10 +13,9 @@ import CommunityPostModel, {
     InternalCommunityPost,
 } from "@models/CommunityPost";
 import GQLContext from "@models/GQLContext";
-import { deleteMedia } from "@/services/medialit";
+import { deleteStoredMedia } from "@/services/media-storage";
 import { responses } from "@/config/strings";
 import MembershipModel from "@models/Membership";
-import { error } from "@/services/logger";
 import mongoose from "mongoose";
 import { InternalCommunityReport } from "@models/CommunityReport";
 import CommunityPostSubscriberModel, {
@@ -160,11 +159,6 @@ export async function deleteCommunityData(
     ctx: GQLContext,
     communityId: string,
 ) {
-    await CommunityCommentModel.deleteMany({
-        domain: ctx.subdomain._id,
-        communityId,
-    });
-
     const posts = await CommunityPostModel.find<CommunityPost>({
         domain: ctx.subdomain._id,
         communityId,
@@ -174,18 +168,16 @@ export async function deleteCommunityData(
         if (post.media) {
             for (const media of post.media) {
                 if (media.media) {
-                    try {
-                        await deleteMedia(media.media.mediaId);
-                    } catch (err) {
-                        error(err.message, {
-                            stack: err.stack,
-                        });
-                    }
+                    await deleteStoredMedia(media.media, ctx.subdomain.name);
                 }
             }
         }
     }
 
+    await CommunityCommentModel.deleteMany({
+        domain: ctx.subdomain._id,
+        communityId,
+    });
     await CommunityPostModel.deleteMany({
         domain: ctx.subdomain._id,
         communityId,
