@@ -30,11 +30,10 @@ import {
     Progress,
 } from "@courselit/common-models";
 import { deleteAllLessons } from "../lessons/logic";
-import { deleteMedia } from "@/services/medialit";
+import { deleteStoredMedia } from "@/services/media-storage";
 import PageModel from "@/models/Page";
 import { getPrevNextCursor } from "../lessons/helpers";
 import { checkPermission } from "@courselit/utils";
-import { error } from "@/services/logger";
 import {
     deleteProductsFromPaymentPlans,
     getPlans,
@@ -221,6 +220,10 @@ export const updateCourse = async (
 
 export const deleteCourse = async (id: string, ctx: GQLContext) => {
     const course = await getCourseOrThrow(undefined, ctx, id);
+    if (course.featuredImage) {
+        await deleteStoredMedia(course.featuredImage, ctx.subdomain.name);
+    }
+    await deleteAllLessons(course.courseId, ctx);
     await MembershipModel.deleteMany({
         domain: ctx.subdomain._id,
         entityId: course.courseId,
@@ -235,16 +238,6 @@ export const deleteCourse = async (id: string, ctx: GQLContext) => {
         domain: ctx.subdomain._id,
         courseId: course.courseId,
     });
-    await deleteAllLessons(course.courseId, ctx);
-    if (course.featuredImage) {
-        try {
-            await deleteMedia(course.featuredImage.mediaId);
-        } catch (err) {
-            error(err.message, {
-                stack: err.stack,
-            });
-        }
-    }
     await PageModel.deleteOne({
         entityId: course.courseId,
         domain: ctx.subdomain._id,

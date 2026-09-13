@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { responses } from "@/config/strings";
-import * as medialitService from "@/services/medialit";
+import { deleteStoredMedia } from "@/services/media-storage";
+import { findAttachedMedia } from "@/services/attached-media";
 import { UIConstants as constants } from "@courselit/common-models";
 import { checkPermission } from "@courselit/utils";
 import UserModel from "@models/User";
@@ -68,7 +69,14 @@ export async function DELETE(
     }
 
     try {
-        await medialitService.deleteMedia(<string>mediaId);
+        const media = await findAttachedMedia(type, mediaId, domain);
+        if (!media) {
+            return Response.json(
+                { message: responses.action_not_allowed },
+                { status: 403 },
+            );
+        }
+        await deleteStoredMedia(media, domain.name);
         return Response.json({ message: responses.success });
     } catch (err: any) {
         return Response.json(
@@ -159,7 +167,7 @@ async function isActionAllowed(
             );
         case "user":
             return (
-                user.avatar.mediaId === mediaId ||
+                user.avatar?.mediaId === mediaId ||
                 checkPermission(user.permissions, [
                     constants.permissions.manageUsers,
                 ])

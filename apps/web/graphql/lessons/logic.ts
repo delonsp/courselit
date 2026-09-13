@@ -17,7 +17,7 @@ import {
 } from "./helpers";
 import constants from "../../config/constants";
 import GQLContext from "../../models/GQLContext";
-import { deleteMedia } from "../../services/medialit";
+import { deleteStoredMedia } from "../../services/media-storage";
 import { recordProgress } from "../users/logic";
 import { Constants, Progress, Quiz } from "@courselit/common-models";
 import LessonEvaluation from "../../models/LessonEvaluation";
@@ -214,12 +214,12 @@ export const deleteLesson = async (id: string, ctx: GQLContext) => {
             return false;
         }
 
+        if (lesson.media?.mediaId) {
+            await deleteStoredMedia(lesson.media, ctx.subdomain.name);
+        }
+
         course.lessons.splice(course.lessons.indexOf(lesson.lessonId), 1);
         await (course as any).save();
-
-        if (lesson.media?.mediaId) {
-            await deleteMedia(lesson.media.mediaId);
-        }
 
         await LessonModel.deleteOne({
             _id: lesson._id,
@@ -256,20 +256,19 @@ export const getAllLessons = async (
     return lessons;
 };
 
-// TODO: refactor this as it might not be deleting the media
 export const deleteAllLessons = async (courseId: string, ctx: GQLContext) => {
     const allLessonsWithMedia = await LessonModel.find(
         {
             courseId,
             domain: ctx.subdomain._id,
-            mediaId: { $ne: null },
+            "media.mediaId": { $exists: true, $ne: null },
         },
         {
-            mediaId: 1,
+            media: 1,
         },
     );
-    for (let media of allLessonsWithMedia) {
-        await deleteMedia(media.mediaId);
+    for (const lesson of allLessonsWithMedia) {
+        await deleteStoredMedia(lesson.media, ctx.subdomain.name);
     }
     await LessonModel.deleteMany({
         courseId,
