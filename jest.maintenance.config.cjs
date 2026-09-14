@@ -1,5 +1,6 @@
 module.exports = {
     testEnvironment: "node",
+    modulePathIgnorePatterns: ["<rootDir>/apps/web/\\.next/"],
     testMatch: ["<rootDir>/apps/web/**/__tests__/*.maintenance.test.ts?(x)"],
     moduleNameMapper: {
         "^@courselit/components-library$":

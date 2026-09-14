@@ -1,5 +1,6 @@
 module.exports = {
     testEnvironment: "node",
+    modulePathIgnorePatterns: ["<rootDir>/apps/web/\\.next/"],
     testMatch: [
         "<rootDir>/apps/web/services/__tests__/media-*.test.ts",
         "<rootDir>/apps/web/app/api/media/__tests__/delete.test.ts",

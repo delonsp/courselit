@@ -34,10 +34,37 @@ que já continha quatro correções na concessão WooCommerce; não era esta mes
   `autoprefixer` e plugin/parser ESLint declarados. O lint do Next roda a partir
   de `apps/web`, onde suas dependências Babel estão instaladas.
 - `ignoreBuildErrors` removido. `pnpm typecheck` reconstrói dependências e verifica
-  toda a aplicação. Build Next também verifica os contratos de páginas/rotas.
+  o site e a fila. Build Next também verifica os contratos de páginas/rotas.
 - `pnpm test` executa mídia, regressões desta manutenção e suíte geral. Os testes
   novos têm configuração própria e não são executados duas vezes pela suíte geral.
   O hook de commit formata/verifica somente os arquivos preparados para commit.
+
+## Correção após a revisão independente
+
+A revisão do candidato CourseLit `5067c483` reproduziu três erros na fila com
+TypeScript 5.8.3; o mesmo código passava com 4.9.5. A validação anterior cobria
+somente o site e suas dependências, portanto não detectava essa regressão.
+
+O modelo `OngoingSequence` agora distingue os dados armazenados do documento
+com métodos Mongoose (`HydratedDocument`). O schema e a recuperação/criação do
+modelo usam o mesmo tipo; `domain` é `Types.ObjectId` na interface. Campos,
+valores padrão, coleção e índices continuam iguais. Não se desativaram checks
+nem a geração de declarações para obter sucesso.
+
+`pnpm typecheck` reconstrói as dependências dos dois serviços e verifica também
+`@courselit/queue`. Os workflows do CourseLit e do principal executam o build
+da fila além do build web. O erro que passou despercebido agora bloqueia o CI.
+
+A execução dos testes depois do build também reproduziu colisões de nomes de
+pacotes dentro de `.next/standalone`. As quatro configurações Jest agora
+excluem somente `.next` do mapa de módulos; os testes-fonte continuam incluídos.
+A validação mantém o build existente para comprovar a correção desse cenário.
+
+As revisões completas e os logs anteriores ficam em
+`~/migracao/courselit-types-20260914/full-review/`; a verificação desta correção
+fica em `~/migracao/courselit-types-20260914/queue-fix/`. Os alertas de segurança
+preexistentes continuam separados: esta correção não atualiza dependências nem
+representa aprovação geral de segurança ou autorização para deploy.
 
 ## Comparação com o projeto original
 
@@ -74,11 +101,13 @@ Node **20.20.2** (mesma versão da imagem), pnpm **10.17.0**, TypeScript **5.8.3
 Node foi obtido de nodejs.org e seu arquivo conferido contra SHA256 oficial.
 
 - Instalação independente e `pnpm install --frozen-lockfile`.
-- `pnpm typecheck`: zero erros, incluindo arquivos gerados pelo Next.
+- `pnpm typecheck`: aprovado para site e fila, incluindo arquivos gerados pelo Next.
 - `pnpm lint`: zero erros; avisos preexistentes de hooks, imagens e estilo mantidos.
 - `pnpm test`: 29 testes de mídia, 40 regressões desta manutenção e 270 da suíte
   geral aprovados (339 execuções). A suíte geral já inclui parte dos casos de mídia.
 - `pnpm --filter @courselit/web build`: aprovado, 49 páginas geradas.
+- `pnpm --filter @courselit/queue build`: aprovado, incluindo declarações de tipos.
+- `pnpm test` também passou com `.next/standalone` existente após o ajuste Jest.
 - Regressões novas verificam lógica/componentes reais; falhas anteriores foram
   registradas para perfil, exclusão, navegação, conteúdo, sequência e autorização.
 - Revisão independente dos caminhos de download/concessão Woo e do visualizador;
@@ -92,11 +121,13 @@ usados pelo Jest foram encerrados; nenhum container de produção foi executado.
 
 No CourseLit, `Code Quality` e `Types, tests and build` rodam em pushes de branches
 e PRs, usando versões fixas, lockfile congelado e permissões somente de leitura.
-O segundo exige tipos, testes e build. Não contém publicação/deploy.
+O segundo exige tipos do site e da fila, testes e build dos dois serviços.
+Não contém publicação/deploy.
 
 No principal, `Validate CourseLit revision` verifica o commit do submódulo em PRs
 para `custom` e pushes em `custom` quando o ponteiro ou o workflow mudar. Executa
-lint, tipos, testes e build; não faz deploy. Proteção de branch remota não foi
+lint, tipos do site e da fila, testes e build dos dois serviços; não faz deploy.
+Proteção de branch remota não foi
 alterada; selecionar os checks como obrigatórios é uma configuração separada.
 
 Os workflows antigos de publicação de pacotes/documentação continuam ligados a

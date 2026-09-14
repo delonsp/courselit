@@ -7,6 +7,7 @@ const createJestConfig = nextJest({
 
 const config: Config = {
     testEnvironment: "jsdom",
+    modulePathIgnorePatterns: ["<rootDir>/\\.next/"],
     setupFilesAfterEnv: ["<rootDir>/setupTests.client.ts"],
     watchPathIgnorePatterns: ["globalConfig"],
     testPathIgnorePatterns: [

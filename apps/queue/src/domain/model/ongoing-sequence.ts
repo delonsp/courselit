@@ -1,12 +1,13 @@
 import { OngoingSequence as OS } from "@courselit/common-models";
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, type HydratedDocument, type Types } from "mongoose";
 
-export type OngoingSequence = OS &
-    Document & {
-        domain: mongoose.Schema.Types.ObjectId;
-    };
+type OngoingSequenceRecord = OS & {
+    domain: Types.ObjectId;
+};
 
-const OngoingSequenceSchema: Schema = new Schema<OngoingSequence>(
+export type OngoingSequence = HydratedDocument<OngoingSequenceRecord>;
+
+const OngoingSequenceSchema = new Schema<OngoingSequenceRecord>(
     {
         domain: { type: mongoose.Schema.Types.ObjectId, required: true },
         sequenceId: { type: String, required: true, index: true },
@@ -22,5 +23,9 @@ const OngoingSequenceSchema: Schema = new Schema<OngoingSequence>(
 
 OngoingSequenceSchema.index({ sequenceId: 1, userId: 1 }, { unique: true });
 
-export default mongoose.models.OngoingSequence ||
-    mongoose.model("OngoingSequence", OngoingSequenceSchema);
+export default mongoose.models.OngoingSequence
+    ? mongoose.model<OngoingSequenceRecord>("OngoingSequence")
+    : mongoose.model<OngoingSequenceRecord>(
+          "OngoingSequence",
+          OngoingSequenceSchema,
+      );

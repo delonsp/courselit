@@ -2,6 +2,7 @@ import type { Config } from "jest";
 
 const config: Config = {
     preset: "@shelf/jest-mongodb",
+    modulePathIgnorePatterns: ["<rootDir>/\\.next/"],
     setupFilesAfterEnv: ["<rootDir>/setupTests.server.ts"],
     watchPathIgnorePatterns: ["globalConfig"],
     moduleNameMapper: {
