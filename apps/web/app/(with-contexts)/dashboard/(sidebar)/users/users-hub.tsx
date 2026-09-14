@@ -52,7 +52,24 @@ export default function UsersHub() {
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
     const [rowsPerPage, _] = useState(10);
-    const [users, setUsers] = useState<User[]>([]);
+    const [users, setUsers] = useState<
+        (Pick<
+            User,
+            | "name"
+            | "userId"
+            | "email"
+            | "permissions"
+            | "createdAt"
+            | "updatedAt"
+            | "avatar"
+            | "active"
+        > & {
+            content: {
+                entityType: string;
+                entity: { id: string; title: string };
+            }[];
+        })[]
+    >([]);
     const [filters, setFilters] = useState<UserFilter[]>([]);
     const [filtersAggregator, setFiltersAggregator] =
         useState<UserFilterAggregator>("or");
@@ -157,10 +174,7 @@ export default function UsersHub() {
             </div>
             <div className="w-full mt-4 space-y-8">
                 <div className="mb-4">
-                    <FilterContainer
-                        address={address}
-                        onChange={onFilterChange}
-                    />
+                    <FilterContainer onChange={onFilterChange} />
                 </div>
                 <Table>
                     <TableHeader>

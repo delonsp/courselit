@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Pencil, Check, X, Loader2 } from "lucide-react";
@@ -11,10 +11,13 @@ import {
 import { isTextEditorNonEmpty } from "@ui-lib/utils";
 import { BUTTON_SAVING, TOAST_TITLE_SUCCESS } from "@ui-config/strings";
 
+import { TextEditorContent } from "@courselit/common-models";
+import { AddressContext } from "@components/contexts";
+
 interface BannerComponentProps {
     canEdit: boolean;
-    initialBannerText: Record<string, unknown>;
-    onSaveBanner: (text: Record<string, unknown>) => Promise<void>;
+    initialBannerText?: TextEditorContent | null;
+    onSaveBanner: (text: TextEditorContent) => Promise<void>;
 }
 
 export default function Banner({
@@ -22,7 +25,7 @@ export default function Banner({
     initialBannerText,
     onSaveBanner,
 }: BannerComponentProps) {
-    const [bannerText, setBannerText] = useState(
+    const [bannerText, setBannerText] = useState<TextEditorContent>(
         initialBannerText || TextEditorEmptyDoc,
     );
     const [isEditing, setIsEditing] = useState(false);
@@ -30,6 +33,7 @@ export default function Banner({
     const [isSaving, setIsSaving] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const { toast } = useToast();
+    const address = useContext(AddressContext);
 
     useEffect(() => {
         if (isEditing && textareaRef.current) {
@@ -59,7 +63,10 @@ export default function Banner({
         setIsEditing(false);
     };
 
-    if (!canEdit && !isTextEditorNonEmpty(initialBannerText)) {
+    if (
+        !canEdit &&
+        !isTextEditorNonEmpty(initialBannerText || TextEditorEmptyDoc)
+    ) {
         return null;
     }
 
@@ -70,7 +77,7 @@ export default function Banner({
                     <>
                         <AlertDescription>
                             {isTextEditorNonEmpty(bannerText) ? (
-                                <TextRenderer json={bannerText} />
+                                <TextRenderer json={{ ...bannerText }} />
                             ) : (
                                 canEdit && (
                                     <div className="flex items-center space-x-2 text-muted-foreground">
@@ -99,6 +106,7 @@ export default function Banner({
                 ) : (
                     <div className="space-y-2">
                         <TextEditor
+                            url={address.backend}
                             showToolbar={false}
                             initialContent={editedBannerText}
                             onChange={(value) => setEditedBannerText(value)}

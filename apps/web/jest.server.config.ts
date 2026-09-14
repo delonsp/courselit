@@ -26,7 +26,7 @@ const config: Config = {
         "@ui-lib/(.*)": "<rootDir>/ui-lib/$1",
         "@config/(.*)": "<rootDir>/config/$1",
         "@/models/(.*)": "<rootDir>/models/$1",
-        "\\.(css|less|scss|sass)$": "identity-obj-proxy",
+        "\\.(css|less|scss|sass)$": require.resolve("identity-obj-proxy"),
     },
     transform: {
         "^.+\\.(ts|tsx)$": [
@@ -43,6 +43,7 @@ const config: Config = {
         "**/api/**/__tests__/**/*.test.ts",
     ],
     testPathIgnorePatterns: [
+        "\\.maintenance\\.test\\.",
         "/node_modules/",
         "/.next/",
         // Exclude component tests - they should run in the regular config

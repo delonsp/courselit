@@ -1,5 +1,6 @@
 import constants from "../../config/constants";
-import CourseModel, { Course } from "../../models/Course";
+import CourseModel from "../../models/Course";
+import type { Course } from "@courselit/common-models";
 import GQLContext from "../../models/GQLContext";
 import { Page } from "../../models/Page";
 import { Domain } from "@models/Domain";

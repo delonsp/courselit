@@ -133,7 +133,10 @@ export const getPaginatedCoursesForAdmin = async ({
     ]);
 };
 
-export const calculatePercentageCompletion = (user: User, course: Course) => {
+export const calculatePercentageCompletion = (
+    user: User,
+    course: Pick<Course, "courseId"> & { lessons: readonly unknown[] },
+) => {
     const purchasedCourse = user.purchases.filter(
         (item: Progress) => item.courseId === course.courseId,
     )[0];

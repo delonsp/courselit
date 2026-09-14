@@ -35,7 +35,7 @@ const queries = {
             _: any,
             { id, justWidgets }: { id: string; justWidgets: boolean },
             ctx: GQLContext,
-        ) => getPage({ id, ctx, justWidgets }),
+        ) => getPage({ id, ctx }),
     },
     getPages: {
         type: new GraphQLList(types.page),

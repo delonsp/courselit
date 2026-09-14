@@ -2,13 +2,20 @@ import { Course } from "@courselit/common-models";
 import { useState, useEffect } from "react";
 import { useGraphQLFetch } from "./use-graphql-fetch";
 
+export type ProductListItem = Course & {
+    privacy: "public" | "unlisted" | "private";
+    published: boolean;
+    sales: number;
+    customers: number;
+};
+
 export function useProducts(
     page: number,
     itemsPerPage: number,
     filter?: string[],
     publicView: boolean = false,
 ) {
-    const [products, setProducts] = useState<Course[]>([]);
+    const [products, setProducts] = useState<ProductListItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [totalPages, setTotalPages] = useState(1);
     const fetch = useGraphQLFetch();

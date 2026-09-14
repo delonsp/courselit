@@ -1,4 +1,4 @@
-import { Course } from "@courselit/common-models";
+import type { InternalCourse } from "@courselit/common-logic";
 import {
     GraphQLBoolean,
     GraphQLFloat,
@@ -60,7 +60,7 @@ export const reports = new GraphQLObjectType({
                 },
             },
             resolve: (
-                course: Course,
+                course: InternalCourse,
                 { text }: { text?: string },
                 ctx: GQLContext,
                 __,

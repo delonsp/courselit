@@ -4,7 +4,7 @@ import {
     DeleteObjectCommand,
     HeadObjectCommand,
 } from "@aws-sdk/client-s3";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 
 // MinIO/S3 configuration from environment
 const getS3Client = () => {
@@ -54,7 +54,7 @@ export async function uploadFile(
     const cdnEndpoint = getCdnEndpoint();
 
     // Generate unique file key
-    const mediaId = uuidv4();
+    const mediaId = randomUUID();
     const extension = filename.split(".").pop() || "";
     const fileKey = `${prefix}/${group}/${mediaId}${extension ? "." + extension : ""}`;
 

@@ -31,11 +31,9 @@ function StructureSelector({
     theme,
     onChange,
 }: StructureSelectorProps) {
-    const value = theme.structure[type];
-
     const renderConfig = () => {
         if (type === "page") {
-            const pageValue = value as Theme["structure"]["page"];
+            const pageValue = theme.structure.page;
             return (
                 <div className="space-y-2">
                     <Label>Page Width</Label>
@@ -74,7 +72,7 @@ function StructureSelector({
         }
 
         if (type === "section") {
-            const sectionValue = value as Theme["structure"]["section"];
+            const sectionValue = theme.structure.section;
             return (
                 <div className="space-y-4">
                     <div className="space-y-2">
@@ -82,6 +80,10 @@ function StructureSelector({
                         <Select
                             value={sectionValue?.padding?.x || ""}
                             onValueChange={(newValue) => {
+                                const option = paddingOptions.x.find(
+                                    (item) => item.value === newValue,
+                                );
+                                if (!option) return;
                                 onChange({
                                     ...theme,
                                     structure: {
@@ -90,7 +92,7 @@ function StructureSelector({
                                             ...sectionValue,
                                             padding: {
                                                 ...sectionValue?.padding,
-                                                x: newValue as Theme["structure"]["section"]["padding"]["x"],
+                                                x: option.value,
                                             },
                                         },
                                     },
@@ -118,6 +120,10 @@ function StructureSelector({
                         <Select
                             value={sectionValue?.padding?.y || ""}
                             onValueChange={(newValue) => {
+                                const option = paddingOptions.y.find(
+                                    (item) => item.value === newValue,
+                                );
+                                if (!option) return;
                                 onChange({
                                     ...theme,
                                     structure: {
@@ -126,7 +132,7 @@ function StructureSelector({
                                             ...sectionValue,
                                             padding: {
                                                 ...sectionValue?.padding,
-                                                y: newValue as Theme["structure"]["section"]["padding"]["y"],
+                                                y: option.value,
                                             },
                                         },
                                     },

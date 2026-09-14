@@ -341,7 +341,11 @@ function InteractiveSelector({
                         <div className="space-y-2">
                             <Label>Shadow</Label>
                             <Select
-                                value={value?.shadow || ""}
+                                value={
+                                    (type !== "link" &&
+                                        theme.interactives[type]?.shadow) ||
+                                    ""
+                                }
                                 onValueChange={(newValue) => {
                                     onChange({
                                         ...theme,
@@ -443,7 +447,10 @@ function InteractiveSelector({
                                     <div className="space-y-2">
                                         <Label>Text Shadow</Label>
                                         <Input
-                                            value={value?.textShadow || ""}
+                                            value={
+                                                theme.interactives.link
+                                                    ?.textShadow || ""
+                                            }
                                             placeholder="0px 0px 0px 0px rgba(0, 0, 0, 0.1)"
                                             onChange={(e) =>
                                                 onChange({

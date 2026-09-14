@@ -47,7 +47,7 @@ interface CommentProps {
     ) => void;
     onDelete: (comment: CommunityComment | CommunityCommentReply) => void;
     depth?: number;
-    membership: Pick<Membership, "status" | "role" | "rejectionReason">;
+    membership?: Pick<Membership, "status" | "role" | "rejectionReason">;
     isPosting?: boolean;
 }
 
@@ -70,7 +70,7 @@ export function Comment({
     const [showReportConfirmation, setShowReportConfirmation] = useState(false);
     const [reportReason, setReportReason] = useState("");
     const [commentToReport, setCommentToReport] = useState<
-        CommunityComment | CommunityCommentReply | null
+        CommentProps["comment"] | null
     >(null);
     const { profile } = useContext(ProfileContext);
     const address = useContext(AddressContext);
@@ -91,9 +91,7 @@ export function Comment({
         }
     };
 
-    const handleReportPost = (
-        comment: CommunityComment | CommunityCommentReply,
-    ) => {
+    const handleReportPost = (comment: CommentProps["comment"]) => {
         setCommentToReport(comment);
         setShowReportConfirmation(true);
     };
@@ -212,10 +210,11 @@ export function Comment({
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
-                                    {(hasCommunityPermission(
-                                        membership,
-                                        Constants.MembershipRole.MODERATE,
-                                    ) ||
+                                    {((membership &&
+                                        hasCommunityPermission(
+                                            membership,
+                                            Constants.MembershipRole.MODERATE,
+                                        )) ||
                                         profile?.userId ===
                                             comment.user.userId) && (
                                         <DropdownMenuItem
@@ -272,7 +271,7 @@ export function Comment({
                     </div>
                 </div>
             </div>
-            {isReplying && profile.name && (
+            {isReplying && profile?.name && (
                 <div className="mt-2 space-y-2 p-1">
                     <Textarea
                         placeholder="Write a reply..."

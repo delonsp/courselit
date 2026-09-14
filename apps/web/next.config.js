@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 
 const { version } = require("./package.json");
+const path = require("node:path");
 
 const s3Host = process.env.S3_HOST || process.env.MINIO_HOST;
 
@@ -25,13 +26,11 @@ if (s3Host && s3Host !== "s3.drsolution.online") {
 
 const nextConfig = {
     output: "standalone",
+    outputFileTracingRoot: path.join(__dirname, "../.."),
     env: {
         version,
     },
     reactStrictMode: false,
-    typescript: {
-        ignoreBuildErrors: true,
-    },
     images: {
         remotePatterns,
     },

@@ -43,8 +43,10 @@ import LessonEmbedViewer from "./embed-viewer";
 import QuizViewer from "./quiz-viewer";
 import { getUserProfile } from "@/app/(with-contexts)/helpers";
 
+import { isEmbedContent, isTextContent } from "./content";
+
 interface CaptionProps {
-    text: string;
+    text?: string;
 }
 
 const Caption = (props: CaptionProps) => {
@@ -334,23 +336,19 @@ export const LessonViewer = ({
                         )}
                         {String.prototype.toUpperCase.call(LESSON_TYPE_TEXT) ===
                             lesson.type &&
-                            lesson.content && (
-                                <TextRenderer json={lesson.content} />
+                            isTextContent(lesson.content) && (
+                                <TextRenderer json={{ ...lesson.content }} />
                             )}
                         {String.prototype.toUpperCase.call(
                             LESSON_TYPE_EMBED,
                         ) === lesson.type &&
-                            lesson.content && (
+                            isEmbedContent(lesson.content) && (
                                 <LessonEmbedViewer
                                     content={lesson.content}
                                     lessonId={lesson.lessonId}
                                     watermark={
                                         /mediadelivery\.net|b-cdn\.net/.test(
-                                            (
-                                                lesson.content as {
-                                                    value: string;
-                                                }
-                                            ).value || "",
+                                            lesson.content.value,
                                         ) && profile?.email
                                             ? {
                                                   name: profile.name,
@@ -370,16 +368,17 @@ export const LessonViewer = ({
                                 />
                             )}
                         {String.prototype.toUpperCase.call(LESSON_TYPE_FILE) ===
-                            lesson.type && (
-                            <div>
-                                <Link href={lesson.media?.file}>
-                                    <Button2 className="flex gap-1 items-center">
-                                        <ArrowDownward />
-                                        {lesson.media?.originalFileName}
-                                    </Button2>
-                                </Link>
-                            </div>
-                        )}
+                            lesson.type &&
+                            lesson.media?.file && (
+                                <div>
+                                    <Link href={lesson.media.file}>
+                                        <Button2 className="flex gap-1 items-center">
+                                            <ArrowDownward />
+                                            {lesson.media?.originalFileName}
+                                        </Button2>
+                                    </Link>
+                                </div>
+                            )}
                     </>
                 )}
             </article>

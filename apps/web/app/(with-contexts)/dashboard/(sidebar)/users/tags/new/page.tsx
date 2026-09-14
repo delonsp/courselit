@@ -85,7 +85,10 @@ export default function Page() {
         }
     };
 
-    if (!checkPermission(profile.permissions!, [permissions.manageUsers])) {
+    if (
+        !profile ||
+        !checkPermission(profile.permissions || [], [permissions.manageUsers])
+    ) {
         return <LoadingScreen />;
     }
 

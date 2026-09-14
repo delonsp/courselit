@@ -67,10 +67,7 @@ export default function FilterEditor({ dismissPopover }: FilterEditorProps) {
                 <ProductFilterEditor onApply={changeFilter} />
             )}
             {activeCategory && activeCategory === "community" && (
-                <CommunitiesFilterEditor
-                    onApply={changeFilter}
-                    address={address}
-                />
+                <CommunitiesFilterEditor onApply={changeFilter} />
             )}
             {activeCategory && activeCategory === "lastActive" && (
                 <LastActiveFilterEditor onApply={changeFilter} />

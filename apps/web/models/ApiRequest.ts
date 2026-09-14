@@ -1,9 +1,9 @@
 import { Domain } from "./Domain";
 import { NextApiRequest } from "next";
-import { User } from "./User";
+import type { InternalUser } from "@courselit/common-logic";
 
 type ApiRequest = NextApiRequest & {
-    user?: User;
+    user?: InternalUser;
     subdomain?: Domain;
 };
 

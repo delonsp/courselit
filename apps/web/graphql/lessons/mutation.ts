@@ -12,7 +12,6 @@ import {
     markLessonCompleted,
     updateLesson,
 } from "./logic";
-import { Lesson } from "../../models/Lesson";
 import GQLContext from "../../models/GQLContext";
 import { GraphQLJSONObject } from "graphql-type-json";
 
@@ -26,7 +25,7 @@ export default {
         },
         resolve: async (
             _: any,
-            { lessonData }: { lessonData: Lesson },
+            { lessonData }: { lessonData: Parameters<typeof createLesson>[0] },
             context: GQLContext,
         ) => createLesson(lessonData, context),
     },
@@ -47,7 +46,7 @@ export default {
         },
         resolve: async (
             _: any,
-            { lessonData }: { lessonData: Lesson },
+            { lessonData }: { lessonData: Parameters<typeof updateLesson>[0] },
             context: GQLContext,
         ) => updateLesson(lessonData, context),
     },
@@ -61,7 +60,7 @@ export default {
             _: any,
             { id, answers }: { id: string; answers: string },
             context: GQLContext,
-        ) => markLessonCompleted(id, context, answers),
+        ) => markLessonCompleted(id, context),
     },
     evaluateLesson: {
         type: types.evaluationResult,

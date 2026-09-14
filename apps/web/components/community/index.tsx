@@ -27,21 +27,20 @@ import {
     DialogDescription,
     DialogFooter,
 } from "@/components/ui/dialog";
-import { Comment as CommentType } from "./mock-data";
 import { useRouter } from "next/navigation";
 import { capitalize, FetchBuilder, truncate } from "@courselit/utils";
 import { AddressContext, ProfileContext } from "@components/contexts";
 import { PaginatedTable, useToast } from "@courselit/components-library";
 import {
-    CommunityMedia,
     CommunityPost,
     Constants,
     Media,
+    TextEditorContent,
 } from "@courselit/common-models";
 import LoadingSkeleton from "./loading-skeleton";
 import { formattedLocaleDate, hasCommunityPermission } from "@ui-lib/utils";
 import { MediaItem } from "./media-item";
-import Image from "next/image";
+import { renderMediaPreview } from "./media-renderer";
 import MembershipStatus from "./membership-status";
 import { TOAST_TITLE_ERROR, TOAST_TITLE_SUCCESS } from "@ui-config/strings";
 import {
@@ -71,10 +70,6 @@ export function CommunityForum({
     const router = useRouter();
     const [showAllCategories, setShowAllCategories] = useState(false);
     const [posts, setPosts] = useState<CommunityPost[]>([]);
-    const [newComments, setNewComments] = useState<{
-        [postId: string]: string;
-    }>({});
-    const commentsEndRef = useRef<HTMLDivElement>(null);
     const likeDebounceTimers = useRef<Map<string, NodeJS.Timeout>>(new Map());
     const pinDebounceTimers = useRef<Map<string, NodeJS.Timeout>>(new Map());
     const address = useContext(AddressContext);
@@ -86,7 +81,6 @@ export function CommunityForum({
         null,
     );
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
-    const [comments, setComments] = useState<CommentType[]>([]);
     const { community, loaded, setCommunity } = useCommunity(id);
     const { membership, setMembership } = useMembership(id);
     const { profile } = useContext(ProfileContext);
@@ -232,14 +226,6 @@ export function CommunityForum({
         }
     }, [activeCategory, loadTotalPosts]);
 
-    useEffect(() => {
-        scrollToBottom();
-    }, [posts]);
-
-    const scrollToBottom = () => {
-        commentsEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
-
     const visibleCategories = showAllCategories
         ? categories
         : categories.slice(0, 3);
@@ -369,127 +355,6 @@ export function CommunityForum({
             }
         }, 300);
         pinDebounceTimers.current.set(postId, timer);
-    };
-
-    const handleCommentLike = (postId: number, commentId: number) => {
-        setPosts((prevPosts) =>
-            prevPosts.map((post) =>
-                post.postId === postId
-                    ? {
-                          ...post,
-                          comments: likeComment(post.comments, commentId),
-                      }
-                    : post,
-            ),
-        );
-    };
-
-    const likeComment = (
-        comments: CommentType[],
-        commentId: number,
-    ): CommentType[] => {
-        return comments.map((comment) =>
-            comment.id === commentId
-                ? {
-                      ...comment,
-                      likes: comment.hasLiked
-                          ? comment.likes - 1
-                          : comment.likes + 1,
-                      hasLiked: !comment.hasLiked,
-                  }
-                : {
-                      ...comment,
-                      replies: likeComment(comment.replies, commentId),
-                  },
-        );
-    };
-
-    const handleCommentReply = (
-        postId: number,
-        parentCommentId: number,
-        content: string,
-    ) => {
-        setPosts((prevPosts) =>
-            prevPosts.map((post) =>
-                post.postId === postId
-                    ? {
-                          ...post,
-                          comments: addReplyToComment(
-                              post.comments,
-                              parentCommentId,
-                              content,
-                          ),
-                      }
-                    : post,
-            ),
-        );
-    };
-
-    const addReplyToComment = (
-        comments: CommentType[],
-        parentCommentId: number,
-        content: string,
-    ): CommentType[] => {
-        return comments.map((comment) =>
-            comment.id === parentCommentId
-                ? {
-                      ...comment,
-                      replies: [
-                          ...comment.replies,
-                          {
-                              id: Date.now(),
-                              author: "Current User",
-                              avatar: "/placeholder.svg",
-                              content,
-                              likes: 0,
-                              hasLiked: false,
-                              time: "Just now",
-                              replies: [],
-                          },
-                      ],
-                  }
-                : {
-                      ...comment,
-                      replies: addReplyToComment(
-                          comment.replies,
-                          parentCommentId,
-                          content,
-                      ),
-                  },
-        );
-    };
-
-    const handleNewCommentChange = (postId: string, content: string) => {
-        setNewComments((prev) => ({ ...prev, [postId]: content }));
-    };
-
-    const handlePostComment = (postId: string) => {
-        const content = newComments[postId];
-        if (content && content.trim()) {
-            setPosts((prevPosts) =>
-                prevPosts.map((post) =>
-                    post.postId === postId
-                        ? {
-                              ...post,
-                              comments: [
-                                  ...comments,
-                                  {
-                                      id: Date.now(),
-                                      author: "Current User",
-                                      avatar: "/placeholder.svg",
-                                      content: content.trim(),
-                                      likes: 0,
-                                      hasLiked: false,
-                                      time: "Just now",
-                                      replies: [],
-                                  },
-                              ],
-                          }
-                        : post,
-                ),
-            );
-            setNewComments((prev) => ({ ...prev, [postId]: "" }));
-        }
     };
 
     const getPresignedUrl = async () => {
@@ -653,124 +518,6 @@ export function CommunityForum({
         }
     };
 
-    const renderMediaPreview = (
-        media: CommunityMedia,
-        options?: {
-            renderActualFile?: boolean;
-        },
-    ) => {
-        if (!media) return null;
-
-        switch (media.type) {
-            case "image":
-                if (media.media) {
-                    const src =
-                        options && options.renderActualFile
-                            ? media.media.file || media.media.thumbnail
-                            : media.media.thumbnail || media.media.file;
-                    if (!src) return null;
-                    return (
-                        <Image
-                            src={src}
-                            alt="Post media"
-                            className="w-48 h-48 object-cover rounded-md"
-                            width={96}
-                            height={96}
-                        />
-                    );
-                } else {
-                    return null;
-                }
-            case "gif":
-                return (
-                    <img
-                        src={media.url}
-                        alt="GIF"
-                        className="w-48 h-48 object-cover rounded-md"
-                    />
-                );
-            case "video":
-                if (media.media) {
-                    return (
-                        <video
-                            src={media.media.file}
-                            poster={media.media.thumbnail}
-                            className="h-48 aspect-video object-cover rounded-md"
-                            controls
-                            controlsList="nodownload" // eslint-disable-line react/no-unknown-property
-                            onContextMenu={(e) => e.preventDefault()}
-                        >
-                            Your browser does not support the video tag.
-                        </video>
-                    );
-                } else {
-                    return null;
-                }
-            case "youtube":
-                if (options && options.renderActualFile) {
-                    return (
-                        <iframe
-                            width="100%"
-                            height="100%"
-                            src={media.url}
-                            title="YouTube video player"
-                            frameBorder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                        ></iframe>
-                    );
-                }
-                return (
-                    <div className="relative w-full aspect-video">
-                        <img
-                            src={`https://img.youtube.com/vi/${media.url.split("/").pop()}/hqdefault.jpg`}
-                            alt="YouTube thumbnail"
-                            className="w-full h-full object-cover rounded-md"
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 68 48"
-                                width="68"
-                                height="48"
-                            >
-                                <path
-                                    className="ytp-large-play-button-bg"
-                                    fill="#f00"
-                                    d="M.66,37.2C1.15,38.8,2.4,40,4,40.5c3.5,1,17,1,30,1s26.5,0,30-1c1.6-.5,2.85-1.7,3.34-3.3.9-3.5,1-11.5,1-15.5s-.1-12-1-15.5C62.85,1.7,61.6.5,60,.1,56.5-.9,43-.9,30-.9S3.5-.9,0,.1C-1.6.5-2.85,1.7-3.34,3.3c-.9,3.5-1,11.5-1,15.5s.1,12,1,15.5Z"
-                                />
-                                <path fill="#fff" d="M 45,24 27,14 27,34" />
-                            </svg>
-                        </div>
-                    </div>
-                );
-            case "pdf":
-                if (options && options.renderActualFile) {
-                    // embed pdf
-                    return (
-                        <iframe
-                            src={media.media?.file}
-                            className="w-full h-48"
-                        ></iframe>
-                    );
-                }
-                return (
-                    <div className="w-36 h-48 rounded bg-red-500 flex flex-col justify-between">
-                        <div>
-                            <div className="p-1 mt-1 ml-1 rounded bg-gray-900 text-xs text-white inline-block">
-                                PDF
-                            </div>
-                        </div>
-                        <div className="text-sm p-1 truncate text-white">
-                            {media.media?.originalFileName}
-                        </div>
-                    </div>
-                );
-            default:
-                return null;
-        }
-    };
-
     const handleDeletePost = (post: CommunityPost) => {
         setPostToDelete(post);
         setShowDeleteConfirmation(true);
@@ -826,7 +573,7 @@ export function CommunityForum({
         }
     };
 
-    const updateBanner = async (json: Record<string, unknown>) => {
+    const updateBanner = async (json: TextEditorContent) => {
         const query = `
             mutation UpdateCommunity(
                 $id: String!
@@ -1080,7 +827,7 @@ export function CommunityForum({
             )}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div className="lg:col-span-2 space-y-6">
-                    {profile.name &&
+                    {profile?.name &&
                     membership?.status.toLowerCase() ===
                         Constants.MembershipStatus.ACTIVE ? (
                         hasCommunityPermission(
@@ -1114,7 +861,7 @@ export function CommunityForum({
                                 key={category}
                                 variant={
                                     category === activeCategory
-                                        ? "primary"
+                                        ? "default"
                                         : "outline"
                                 }
                                 size="sm"
@@ -1386,7 +1133,7 @@ export function CommunityForum({
                                                                             : "Pin"}
                                                                     </DropdownMenuItem>
                                                                 )}
-                                                            {profile.userId !==
+                                                            {profile?.userId !==
                                                                 post.user
                                                                     .userId && (
                                                                 <DropdownMenuItem
@@ -1409,7 +1156,7 @@ export function CommunityForum({
                                                                 )) ||
                                                                 post.user
                                                                     .userId ===
-                                                                    profile.userId) && (
+                                                                    profile?.userId) && (
                                                                 <DropdownMenuItem
                                                                     onClick={() =>
                                                                         handleDeletePost(

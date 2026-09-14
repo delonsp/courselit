@@ -1,6 +1,6 @@
 import { Constants, PaymentPlan } from "@courselit/common-models";
 
-export function getPlanPrice(plan: PaymentPlan): {
+export function getPlanPrice(plan?: PaymentPlan): {
     amount: number;
     period: string;
 } {

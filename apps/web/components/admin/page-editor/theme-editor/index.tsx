@@ -646,10 +646,6 @@ function ThemeEditor({
         ) {
             return (
                 <InteractiveSelector
-                    title={
-                        interactiveDisplayNames[currentItem.id] ||
-                        capitalize(currentItem.id)
-                    }
                     type={
                         currentItem.id as "button" | "link" | "card" | "input"
                     }

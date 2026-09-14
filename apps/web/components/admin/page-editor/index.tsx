@@ -88,6 +88,7 @@ export default function PageEditor({
     const [page, setPage] = useState<
         Partial<
             Page & {
+                draftLayout?: WidgetInstance[];
                 draftTitle?: string;
                 draftDescription?: string;
                 draftSocialImage?: Media;
@@ -95,10 +96,10 @@ export default function PageEditor({
             }
         >
     >({});
-    const [layout, setLayout] = useState<Partial<WidgetInstance>[]>([]);
+    const [layout, setLayout] = useState<WidgetInstance[]>([]);
     const [selectedWidget, setSelectedWidget] = useState<string>();
     const [selectedWidgetIndex, setSelectedWidgetIndex] = useState<number>(-1);
-    const [draftTypefaces, setDraftTypefaces] = useState([]);
+    const [draftTypefaces, setDraftTypefaces] = useState<Typeface[]>([]);
     const [leftPaneContent, setLeftPaneContent] =
         useState<LeftPaneContent>("none");
     const [primaryFontFamily, setPrimaryFontFamily] =
@@ -116,7 +117,7 @@ export default function PageEditor({
     const router = useRouter();
     const debouncedSave = useCallback(
         debounce(
-            async (pageId: string, layout: Record<string, unknown>[]) =>
+            async (pageId: string, layout: WidgetInstance[]) =>
                 await savePage({ pageId, layout }),
             DEBOUNCE_TIME,
         ),
@@ -167,7 +168,10 @@ export default function PageEditor({
     }
 
     useEffect(() => {
-        if (JSON.stringify(layout) !== JSON.stringify(page.draftLayout)) {
+        if (
+            page.pageId &&
+            JSON.stringify(layout) !== JSON.stringify(page.draftLayout)
+        ) {
             debouncedSave(page.pageId, layout);
         }
     }, [layout]);
@@ -177,7 +181,7 @@ export default function PageEditor({
             const pFontFamily = draftTypefaces.filter(
                 (x) => x.section === "default",
             )[0]?.typeface;
-            setPrimaryFontFamily(pFontFamily);
+            if (pFontFamily) setPrimaryFontFamily(pFontFamily);
         }
     }, [draftTypefaces]);
 
@@ -372,7 +376,7 @@ export default function PageEditor({
         robotsAllowed,
     }: {
         pageId: string;
-        layout?: Record<string, unknown>[];
+        layout?: WidgetInstance[];
         title?: string;
         description?: string;
         socialImage?: Media | null;
@@ -502,22 +506,20 @@ export default function PageEditor({
         setLeftPaneContent("none");
     };
 
-    const editWidget = useMemo(
-        () =>
-            page &&
-            layout?.find((x) => x.widgetId === selectedWidget) && (
-                <EditWidget
-                    widget={layout.find((x) => x.widgetId === selectedWidget)}
-                    pageData={page.pageData || {}}
-                    onChange={onWidgetSettingsChanged}
-                    onClose={onClose}
-                    onDelete={deleteWidget}
-                    state={state}
-                    key={selectedWidget}
-                />
-            ),
-        [selectedWidget],
-    );
+    const editWidget = useMemo(() => {
+        const widget = layout.find((item) => item.widgetId === selectedWidget);
+        return widget ? (
+            <EditWidget
+                widget={widget}
+                pageData={page.pageData || {}}
+                onChange={onWidgetSettingsChanged}
+                onClose={onClose}
+                onDelete={deleteWidget}
+                state={state}
+                key={selectedWidget}
+            />
+        ) : null;
+    }, [selectedWidget]);
 
     const onAddWidgetBelow = (index: number) => {
         setSelectedWidgetIndex(index);
@@ -530,15 +532,20 @@ export default function PageEditor({
         setLayout([...moveMemberUp(layout, index)]);
     };
 
+    const pageType = page.type?.toLowerCase();
     const activeSidePaneContent = (
         <>
-            {leftPaneContent === "widgets" && (
-                <AddWidget
-                    pageType={page.type?.toLowerCase()}
-                    onSelection={addWidget}
-                    onClose={(e) => setLeftPaneContent("none")}
-                />
-            )}
+            {leftPaneContent === "widgets" &&
+                (pageType === "site" ||
+                    pageType === "product" ||
+                    pageType === "blog" ||
+                    pageType === "community") && (
+                    <AddWidget
+                        pageType={pageType}
+                        onSelection={addWidget}
+                        onClose={(e) => setLeftPaneContent("none")}
+                    />
+                )}
             {leftPaneContent === "editor" && editWidget}
             {/* {leftPaneContent === "fonts" && (
                 <FontsList
@@ -580,7 +587,7 @@ export default function PageEditor({
                     }: {
                         title: string;
                         description: string;
-                        socialImage: Media | {};
+                        socialImage: Media | null;
                         robotsAllowed: boolean;
                     }) =>
                         savePage({

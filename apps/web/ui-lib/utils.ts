@@ -1,7 +1,6 @@
 import type {
     CommunityMemberStatus,
     CommunityReportStatus,
-    Course,
     Group,
     Membership,
     MembershipRole,
@@ -20,7 +19,7 @@ const { permissions } = UIConstants;
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const formattedLocaleDate = (
-    epochString?: Date | number,
+    epochString?: Date | number | string,
     monthFormat?: "short" | "long",
 ) =>
     epochString
@@ -61,7 +60,7 @@ export const canAccessDashboard = (profile: Profile) => {
 };
 
 export const constructThumbnailUrlFromFileUrl = (url: string) =>
-    url ? url.replace(url.split("/").pop(), "thumb.webp") : null;
+    url ? url.replace(url.split("/").pop() ?? "", "thumb.webp") : null;
 
 type FrontEndPage = Pick<
     Page,
@@ -260,7 +259,7 @@ export const isLessonCompleted = ({
 };
 
 export const generateFontString = (typefaces: Typeface[]): string => {
-    const fontStringPieces = [];
+    const fontStringPieces: string[] = [];
 
     for (const typeface of typefaces) {
         if (typeface.typeface !== "Roboto") {
@@ -295,8 +294,10 @@ export const moveMemberUp = (arr: any[], index: number) =>
 export const moveMemberDown = (arr: any[], index: number) =>
     swapMembers(arr, index, index + 1);
 
-export const sortCourseGroups = (course: Course) => {
-    return course.groups.sort((a: Group, b: Group) => a.rank - b.rank);
+export const sortCourseGroups = <T extends Pick<Group, "rank">>(course: {
+    groups?: T[];
+}): T[] => {
+    return course.groups?.sort((a, b) => a.rank - b.rank) ?? [];
 };
 
 export function truncate(str?: string, length?: number) {

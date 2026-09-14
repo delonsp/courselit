@@ -31,7 +31,12 @@ const breadcrumbs = [
 
 export default function Page(props: { params: Promise<{ id: string }> }) {
     const params = use(props.params);
-    const [userData, setUserData] = useState<UserWithAdminFields>();
+    const [userData, setUserData] = useState<
+        Pick<
+            UserWithAdminFields,
+            "email" | "name" | "active" | "permissions" | "userId" | "tags"
+        > & { id: string }
+    >();
     const [_, setEnrolledCourses] = useState([]);
     const [tags, setTags] = useState([]);
     const address = useContext(AddressContext);
@@ -138,10 +143,11 @@ export default function Page(props: { params: Promise<{ id: string }> }) {
     // };
 
     const toggleActiveState = async (value: boolean) => {
+        if (!userData) return;
         const mutation = `
     mutation {
       user: updateUser(userData: {
-          id: "${userData!.id}"
+          id: "${userData.id}"
           active: ${value}
       }) { 
         id,
@@ -174,6 +180,7 @@ export default function Page(props: { params: Promise<{ id: string }> }) {
     };
 
     const updateTags = async (tags: string[]) => {
+        if (!userData) return;
         const mutation = `
     mutation UpdateTags($id: ID!, $tags: [String]!) {
       user: updateUser(userData: {
@@ -244,8 +251,6 @@ export default function Page(props: { params: Promise<{ id: string }> }) {
                     <div className="flex items-center justify-between">
                         {SWITCH_ACCOUNT_ACTIVE}
                         <Switch
-                            type="checkbox"
-                            name="active"
                             checked={userData.active}
                             onChange={(value) => toggleActiveState(value)}
                         />

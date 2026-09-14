@@ -1,4 +1,5 @@
 import {
+    CommunityMedia,
     CommunityPost,
     CommunityReport,
     CommunityReportType,

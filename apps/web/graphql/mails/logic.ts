@@ -11,7 +11,7 @@ import {
 import { responses, internal } from "../../config/strings";
 import SearchData from "./models/search-data";
 import { checkPermission, generateUniqueId } from "@courselit/utils";
-import { Constants, Email, Sequence } from "@courselit/common-models";
+import { Constants, Email, Event, Sequence } from "@courselit/common-models";
 import CourseModel from "@models/Course";
 import SequenceModel from "@models/Sequence";
 import {
@@ -27,7 +27,8 @@ import MailRequestStatusModel, {
 } from "@models/MailRequestStatus";
 import { getPlans } from "../paymentplans/logic";
 import { activateMembership } from "@/app/api/payment/helpers";
-import { AdminSequence } from "@courselit/common-logic";
+import { AdminSequence, InternalCourse } from "@courselit/common-logic";
+import { isDateInFuture } from "@/lib/utils";
 import { User } from "@courselit/common-models";
 import EmailDeliveryModel from "@models/EmailDelivery";
 import EmailEventModel from "@models/EmailEvent";
@@ -228,11 +229,8 @@ export async function updateMail({
         sequence.title = title;
         sequence.emails[0].subject = title;
     }
-    if (templateId) {
-        sequence.emails[0].templateId = templateId;
-    }
     if (content) {
-        sequence.emails[0].content = content;
+        sequence.emails[0].content = JSON.parse(content);
     }
     if (typeof delayInMillis !== "undefined") {
         sequence.emails[0].delayInMillis = delayInMillis;
@@ -363,7 +361,7 @@ export async function getBroadcasts({
             {
                 query: {
                     domain: ctx.subdomain._id,
-                    type: <SequenceType>Constants.mailTypes[0],
+                    type: Constants.mailTypes[0],
                 },
                 offset: offset || 1,
                 graphQLContext: ctx,
@@ -403,7 +401,7 @@ export async function getSequenceCount({
 
 export async function getMailRequestStatus(
     ctx: GQLContext,
-): Promise<MailRequestStatus | undefined> {
+): Promise<MailRequestStatus | null | undefined> {
     checkIfAuthenticated(ctx);
 
     if (!checkPermission(ctx.user.permissions, [permissions.manageUsers])) {
@@ -520,6 +518,12 @@ export async function pauseSequence({
     ctx: GQLContext;
     sequenceId: string;
 }): Promise<Sequence> {
+    checkIfAuthenticated(ctx);
+
+    if (!checkPermission(ctx.user.permissions, [permissions.manageUsers])) {
+        throw new Error(responses.action_not_allowed);
+    }
+
     const sequence = await SequenceModel.findOne({
         domain: ctx.subdomain._id,
         sequenceId,
@@ -536,7 +540,7 @@ export async function pauseSequence({
     if (
         sequence.type === "broadcast" &&
         (sequence.report?.broadcast?.lockedAt ||
-            !isDateInFuture(sequence.emails[0].delayInMillis))
+            !isDateInFuture(new Date(sequence.emails[0].delayInMillis)))
     ) {
         throw new Error(responses.mail_already_sent);
     }
@@ -666,10 +670,14 @@ export async function deleteMailFromSequence({
         throw new Error(responses.action_not_allowed);
     }
 
-    const sequence: AdminSequence = await SequenceModel.findOne({
+    const sequence: AdminSequence | null = await SequenceModel.findOne({
         sequenceId,
         domain: ctx.subdomain._id,
     });
+
+    if (!sequence) {
+        return null;
+    }
 
     if (sequence.type === "broadcast") {
         throw new Error(responses.action_not_allowed);
@@ -701,10 +709,14 @@ export async function addMailToSequence(
         throw new Error(responses.action_not_allowed);
     }
 
-    const sequence: AdminSequence = await SequenceModel.findOne({
+    const sequence: AdminSequence | null = await SequenceModel.findOne({
         sequenceId,
         domain: ctx.subdomain._id,
     });
+
+    if (!sequence) {
+        return null;
+    }
 
     if (sequence.type === "broadcast") {
         throw new Error(responses.action_not_allowed);

@@ -31,7 +31,7 @@ export default function MembershipStatus({
     id: string;
     membership?: Pick<Membership, "status" | "rejectionReason" | "role">;
     joiningReasonText?: string;
-    paymentPlan: PaymentPlan;
+    paymentPlan?: PaymentPlan;
 }) {
     const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
     const [joiningReason, setJoiningReason] = useState("");
@@ -119,7 +119,7 @@ export default function MembershipStatus({
                     </AlertDescription>
                 </Alert>
             )}
-            {!profile.name && (
+            {!profile?.name && (
                 <Alert>
                     <AlertCircle className="h-4 w-4" />
                     <AlertTitle className="font-semibold">
@@ -134,7 +134,7 @@ export default function MembershipStatus({
                     </AlertDescription>
                 </Alert>
             )}
-            {!innerStatus && profile.name && (
+            {!innerStatus && profile?.name && (
                 <>
                     {amount > 0 && (
                         <Link

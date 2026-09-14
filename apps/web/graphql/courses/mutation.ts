@@ -29,7 +29,7 @@ export default {
         },
         resolve: async (
             _: unknown,
-            { courseData }: { courseData: Record<string, unknown> },
+            { courseData }: { courseData: Parameters<typeof createCourse>[0] },
             context: GQLContext,
         ) => createCourse(courseData, context),
     },

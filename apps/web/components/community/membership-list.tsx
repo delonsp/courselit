@@ -416,7 +416,7 @@ export function MembershipList({ id }: { id: string }) {
                                                     variant={
                                                         member.status.toLowerCase() ===
                                                         "pending"
-                                                            ? "success"
+                                                            ? "secondary"
                                                             : member.status.toLowerCase() ===
                                                                 "active"
                                                               ? "default"
@@ -428,25 +428,26 @@ export function MembershipList({ id }: { id: string }) {
                                                         .toUpperCase() +
                                                         member.status.slice(1)}
                                                 </Badge>
-                                                {member.user.userId !==
-                                                    profile.userId && (
-                                                    <Tooltip title="Change status">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="outline"
-                                                            onClick={() =>
-                                                                handleStatusChange(
-                                                                    member,
-                                                                )
-                                                            }
-                                                            disabled={
-                                                                isUpdating
-                                                            }
-                                                        >
-                                                            <RotateCcw className="h-3 w-3" />{" "}
-                                                        </Button>
-                                                    </Tooltip>
-                                                )}
+                                                {profile &&
+                                                    member.user.userId !==
+                                                        profile.userId && (
+                                                        <Tooltip title="Change status">
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    handleStatusChange(
+                                                                        member,
+                                                                    )
+                                                                }
+                                                                disabled={
+                                                                    isUpdating
+                                                                }
+                                                            >
+                                                                <RotateCcw className="h-3 w-3" />{" "}
+                                                            </Button>
+                                                        </Tooltip>
+                                                    )}
                                             </div>
                                         </TableCell>
                                         <TableCell>
@@ -454,25 +455,26 @@ export function MembershipList({ id }: { id: string }) {
                                                 <Badge>
                                                     {capitalize(member.role)}
                                                 </Badge>
-                                                {member.user.userId !==
-                                                    profile.userId && (
-                                                    <Tooltip title="Change role">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="outline"
-                                                            onClick={() =>
-                                                                handleRoleChange(
-                                                                    member,
-                                                                )
-                                                            }
-                                                            disabled={
-                                                                isUpdating
-                                                            }
-                                                        >
-                                                            <RotateCcw className="h-3 w-3" />
-                                                        </Button>
-                                                    </Tooltip>
-                                                )}
+                                                {profile &&
+                                                    member.user.userId !==
+                                                        profile.userId && (
+                                                        <Tooltip title="Change role">
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    handleRoleChange(
+                                                                        member,
+                                                                    )
+                                                                }
+                                                                disabled={
+                                                                    isUpdating
+                                                                }
+                                                            >
+                                                                <RotateCcw className="h-3 w-3" />
+                                                            </Button>
+                                                        </Tooltip>
+                                                    )}
                                             </div>
                                         </TableCell>
                                         <TableCell className="hidden lg:table-cell max-w-xs truncate">
@@ -498,11 +500,15 @@ export function MembershipList({ id }: { id: string }) {
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
-                                                            onClick={() =>
-                                                                handleCopyToClipboard(
-                                                                    member.subscriptionId,
-                                                                )
-                                                            }
+                                                            onClick={() => {
+                                                                if (
+                                                                    member.subscriptionId
+                                                                ) {
+                                                                    handleCopyToClipboard(
+                                                                        member.subscriptionId,
+                                                                    );
+                                                                }
+                                                            }}
                                                         >
                                                             <Copy className="h-4 w-4" />
                                                         </Button>

@@ -9,7 +9,7 @@ import digitalDownloadTemplate from "../../templates/download-link";
 import { responses } from "@config/strings";
 import { generateEmailFrom } from "@/lib/utils";
 import { addMailJob } from "@/services/queue";
-import { InternalCourse } from "@models/Course";
+import { InternalCourse } from "@courselit/common-logic";
 import { EmailBlock } from "@courselit/email-editor";
 
 export function areAllEmailIdsValid(

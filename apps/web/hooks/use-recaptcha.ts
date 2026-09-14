@@ -20,13 +20,11 @@ export const useRecaptcha = () => {
                 return null;
             }
 
-            if (
-                typeof window !== "undefined" &&
-                window.grecaptcha &&
-                window.grecaptcha.ready
-            ) {
+            const recaptcha =
+                typeof window !== "undefined" ? window.grecaptcha : undefined;
+            if (recaptcha?.ready) {
                 return new Promise((resolve) => {
-                    window.grecaptcha.ready(async () => {
+                    recaptcha.ready(async () => {
                         if (!recaptchaSiteKey) {
                             // Double check, though already checked above
                             console.error(
@@ -35,7 +33,7 @@ export const useRecaptcha = () => {
                             resolve(null);
                             return;
                         }
-                        const token = await window.grecaptcha.execute(
+                        const token = await recaptcha.execute(
                             recaptchaSiteKey,
                             { action },
                         );

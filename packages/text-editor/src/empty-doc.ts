@@ -1,6 +1,4 @@
-import { RemirrorContentType } from "remirror";
-
-const emptyDoc: RemirrorContentType = {
+const emptyDoc: { type: "doc"; content: [] } = {
     type: "doc",
     content: [],
 };

@@ -40,7 +40,7 @@ export default function Page(props: { params: Promise<{ id: string }> }) {
     const searchParams = useSearchParams();
     const [tab, setTab] = useState(searchParams?.get("tab") || "Details");
     const address = useContext(AddressContext);
-    const course = useCourse(id, address);
+    const course = useCourse(id);
     const router = useRouter();
     const { toast } = useToast();
 

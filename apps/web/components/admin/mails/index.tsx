@@ -157,11 +157,10 @@ export default function Mails({ address, selectedTab }: MailsProps) {
                         </CardHeader>
                         <CardFooter>
                             <div className="w-[120px]">
-                                <Button
-                                    component="link"
-                                    href={`/dashboard/settings?tab=Mails`}
-                                >
-                                    Go to settings
+                                <Button asChild>
+                                    <a href="/dashboard/settings?tab=Mails">
+                                        Go to settings
+                                    </a>
                                 </Button>
                             </div>
                         </CardFooter>

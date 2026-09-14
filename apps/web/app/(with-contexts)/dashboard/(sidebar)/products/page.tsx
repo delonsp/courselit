@@ -2,12 +2,7 @@
 
 import DashboardContent from "@components/admin/dashboard-content";
 import { SiteInfoContext } from "@components/contexts";
-import {
-    Constants,
-    Course,
-    CourseType,
-    UIConstants,
-} from "@courselit/common-models";
+import { Constants, CourseType, UIConstants } from "@courselit/common-models";
 import { capitalize } from "@courselit/utils";
 import {
     BTN_NEW_PRODUCT,
@@ -34,7 +29,7 @@ import {
     CircleDashed,
 } from "lucide-react";
 import { PaginationControls } from "@components/public/pagination";
-import { useProducts } from "@/hooks/use-products";
+import { ProductListItem, useProducts } from "@/hooks/use-products";
 import {
     Select,
     SelectTrigger,
@@ -60,13 +55,13 @@ const { permissions } = UIConstants;
 
 const breadcrumbs = [{ label: MANAGE_COURSES_PAGE_HEADING, href: "#" }];
 
-function ProductCard({ product }: { product: Course }) {
+function ProductCard({ product }: { product: ProductListItem }) {
     const siteinfo = useContext(SiteInfoContext);
 
     return (
         <ContentCard href={`/dashboard/product/${product.courseId}`}>
             <ContentCardImage
-                src={product.featuredImage?.file}
+                src={product.featuredImage?.file || "/courselit_backdrop.webp"}
                 alt={product.title}
             />
             <ContentCardContent>
@@ -240,7 +235,7 @@ export default function Page() {
                 <>
                     {totalPages > 0 && (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {products.map((product: Course) => (
+                            {products.map((product) => (
                                 <ProductCard
                                     key={product.courseId}
                                     product={product}

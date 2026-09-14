@@ -5,9 +5,11 @@ import { responses } from "@config/strings";
 import { error } from "@/services/logger";
 import { Readable } from "node:stream";
 import archiver from "archiver";
-import UserModel, { User } from "@models/User";
+import UserModel from "@models/User";
+import type { InternalUser, InternalCourse } from "@courselit/common-logic";
+import type { HydratedDocument } from "mongoose";
 import { Progress, Constants, Media } from "@courselit/common-models";
-import CourseModel, { Course } from "@models/Course";
+import CourseModel from "@models/Course";
 import LessonModel, { Lesson } from "@models/Lesson";
 import { getMedia } from "@/graphql/media/logic";
 import {
@@ -56,7 +58,7 @@ export async function GET(
         );
     }
 
-    const course: Course | null = await CourseModel.findOne({
+    const course: InternalCourse | null = await CourseModel.findOne({
         domain: domain._id,
         courseId: downloadLink.courseId,
         published: true,
@@ -225,7 +227,9 @@ async function recordProgress({
     courseId: string;
     userId: string;
 }) {
-    const user: User | null = await UserModel.findOne({ userId });
+    const user: HydratedDocument<InternalUser> | null = await UserModel.findOne(
+        { userId },
+    );
     if (!user) {
         return;
     }
@@ -239,7 +243,7 @@ async function recordProgress({
     }
 
     user.purchases[enrolledItemIndex].downloaded = true;
-    await (user as any).save();
+    await user.save();
 
     await recordActivity({
         domain: user.domain,

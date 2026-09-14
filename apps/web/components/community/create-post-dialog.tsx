@@ -160,6 +160,10 @@ export function CreatePostDialog({
         setErrors({});
     };
 
+    if (!profile) {
+        return null;
+    }
+
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
@@ -184,7 +188,7 @@ export function CreatePostDialog({
                         <AvatarFallback>
                             {(profile.name
                                 ? profile.name.charAt(0)
-                                : profile.email.charAt(0)
+                                : (profile.email || "").charAt(0)
                             ).toUpperCase()}
                         </AvatarFallback>
                     </Avatar>

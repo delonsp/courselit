@@ -41,7 +41,7 @@ interface CommunityInfoProps {
     description: Record<string, unknown>;
     image: string;
     memberCount: number;
-    paymentPlan: PaymentPlan;
+    paymentPlan?: PaymentPlan;
     joiningReasonText?: string;
     pageId: string;
     onJoin: (joiningReason?: string) => void;

@@ -12,7 +12,7 @@ import permissionToCaptionMap from "./permissions-to-caption-map";
 import DocumentationLink from "@components/public/documentation-link";
 
 interface PermissionsEditorProps {
-    user: User;
+    user: Pick<User, "permissions"> & { id: string };
     address: Address;
 }
 

@@ -163,7 +163,7 @@ export default function EmailEditorPage(props: {
 
     if (loading) {
         return (
-            <EmailEditorLayout title="Loading..." isSaving={isSaving}>
+            <EmailEditorLayout isSaving={isSaving}>
                 <LoadingState />
             </EmailEditorLayout>
         );
@@ -171,14 +171,14 @@ export default function EmailEditorPage(props: {
 
     if (error) {
         return (
-            <EmailEditorLayout title={`Error: ${error}`} isSaving={isSaving}>
+            <EmailEditorLayout isSaving={isSaving}>
                 <ErrorState error={error} />
             </EmailEditorLayout>
         );
     }
 
     return (
-        <EmailEditorLayout title={title} isSaving={isSaving}>
+        <EmailEditorLayout isSaving={isSaving}>
             {email && (
                 <EmailEditor email={email} onChange={handleEmailChange} />
             )}

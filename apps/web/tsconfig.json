@@ -15,7 +15,11 @@
             "@models/*": ["./models/*"],
             "@/*": ["./*"]
         },
-        "strictNullChecks": true
+        "strictNullChecks": true,
+        "declaration": false,
+        "declarationMap": false,
+        "moduleDetection": "force",
+        "target": "es2017"
     },
     "include": [
         "next-env.d.ts",

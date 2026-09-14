@@ -21,13 +21,14 @@ import {
 import Lesson from "@/models/Lesson";
 import GQLContext from "@/models/GQLContext";
 import Filter from "./models/filter";
-import mongoose from "mongoose";
+import mongoose, { type FilterQuery } from "mongoose";
 import {
     Constants,
     Group,
     Membership,
     MembershipStatus,
     Progress,
+    PaymentPlan,
 } from "@courselit/common-models";
 import { deleteAllLessons } from "../lessons/logic";
 import { deleteStoredMedia } from "@/services/media-storage";
@@ -102,9 +103,8 @@ async function formatCourse(courseId: string, ctx: GQLContext) {
     });
 
     if (
-        [Constants.CourseType.COURSE, Constants.CourseType.DOWNLOAD].includes(
-            course.type,
-        )
+        course.type === Constants.CourseType.COURSE ||
+        course.type === Constants.CourseType.DOWNLOAD
     ) {
         const { nextLesson } = await getPrevNextCursor(
             course.courseId,
@@ -280,7 +280,7 @@ export const getCoursesAsAdmin = async ({
         domain: context.subdomain._id,
     };
     if (!checkPermission(user.permissions, [permissions.manageAnyCourse])) {
-        query.creatorId = `${user.userId || user.id}`;
+        query.creatorId = `${user.userId || user._id.toString()}`;
     }
 
     if (filterBy) {
@@ -405,7 +405,7 @@ const getProductsQuery = (
     ids?: string[],
     publicView: boolean = false,
 ) => {
-    const query: Partial<InternalCourse> = {
+    const query: FilterQuery<InternalCourse> = {
         domain: ctx.subdomain._id,
     };
 
@@ -448,6 +448,30 @@ const getProductsQuery = (
     return query;
 };
 
+type ProductSummary = Pick<
+    InternalCourse,
+    | "title"
+    | "slug"
+    | "description"
+    | "type"
+    | "creatorId"
+    | "creatorName"
+    | "updatedAt"
+    | "featuredImage"
+    | "courseId"
+    | "tags"
+    | "privacy"
+    | "published"
+    | "isFeatured"
+    | "pageId"
+    | "defaultPaymentPlan"
+> & {
+    groups: InternalCourse["groups"] | null;
+    customers?: number;
+    sales?: number;
+    paymentPlans?: PaymentPlan[];
+};
+
 export const getProducts = async ({
     ctx,
     page = 1,
@@ -466,7 +490,7 @@ export const getProducts = async ({
     ids?: string[];
     publicView?: boolean;
     sort?: number;
-}): Promise<InternalCourse[]> => {
+}): Promise<ProductSummary[]> => {
     const query = getProductsQuery(ctx, filterBy, tags, ids, publicView);
 
     const courses = await (CourseModel as any).paginatedFind(query, {
@@ -482,7 +506,7 @@ export const getProducts = async ({
             permissions.manageCourse,
         ]);
 
-    const products: InternalCourse[] = [];
+    const products: ProductSummary[] = [];
 
     for (const course of courses) {
         const customers =

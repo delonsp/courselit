@@ -3,13 +3,7 @@ import { Metadata, ResolvingMetadata } from "next";
 import { ReactNode } from "react";
 
 export async function generateMetadata(
-    {
-        params,
-        searchParams,
-    }: {
-        params: any;
-        searchParams: { [key: string]: string | string[] | undefined };
-    },
+    _props: { params: Promise<Record<string, string>> },
     parent: ResolvingMetadata,
 ): Promise<Metadata> {
     return {

@@ -28,7 +28,7 @@ interface TemplateProps {
 const Template = (props: TemplateProps) => {
     const {
         layout,
-        pageData,
+        pageData: inputPageData,
         editing = false,
         onEditClick,
         children,
@@ -39,6 +39,10 @@ const Template = (props: TemplateProps) => {
         state,
     } = props;
 
+    const pageData = {
+        ...inputPageData,
+        pageType: inputPageData.pageType ?? "site",
+    };
     if (!layout) return <></>;
     const footer = layout.filter(
         (widget) => widget.name === Footer.metadata.name,
@@ -48,7 +52,8 @@ const Template = (props: TemplateProps) => {
     )[0];
     const widgetsWithoutHeaderAndFooter = layout.filter(
         (widget) =>
-            ![Header.metadata.name, Footer.metadata.name].includes(widget.name),
+            widget.name !== Header.metadata.name &&
+            widget.name !== Footer.metadata.name,
     );
     const pageWidgets = widgetsWithoutHeaderAndFooter.map(
         (item: any, index: number) => (

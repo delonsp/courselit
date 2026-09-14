@@ -26,13 +26,14 @@ import { recordActivity } from "../../lib/record-activity";
 import { InternalCourse } from "@courselit/common-logic";
 import CertificateModel from "../../models/Certificate";
 import { error } from "@/services/logger";
+import type { HydratedDocument } from "mongoose";
 
 const { permissions, quiz } = constants;
 
 const getLessonOrThrow = async (
     id: string,
     ctx: GQLContext,
-): Promise<Lesson> => {
+): Promise<HydratedDocument<Lesson>> => {
     checkIfAuthenticated(ctx);
 
     const lesson = await LessonModel.findOne({
@@ -172,7 +173,7 @@ export const createLesson = async (
 };
 
 export const updateLesson = async (
-    lessonData: Pick<
+    input: Pick<
         LessonWithStringContent,
         | "title"
         | "content"
@@ -180,12 +181,12 @@ export const updateLesson = async (
         | "downloadable"
         | "requiresEnrollment"
         | "type"
-    > & { id: string; lessonId: string },
+    > & { id: string },
     ctx: GQLContext,
 ) => {
-    let lesson = await getLessonOrThrow(lessonData.id, ctx);
-    lessonData.lessonId = lessonData.id;
-    delete lessonData.id;
+    const { id, ...fields } = input;
+    let lesson = await getLessonOrThrow(id, ctx);
+    const lessonData = { ...fields, lessonId: id };
 
     lessonData.type = lesson.type;
     lessonValidator(lessonData);

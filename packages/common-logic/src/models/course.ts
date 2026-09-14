@@ -9,7 +9,12 @@ import {
 import { MediaSchema } from "./media";
 import { EmailSchema } from "./email";
 
+export interface InternalGroup extends Group {
+    _id: string;
+}
+
 export interface InternalCourse extends Omit<Course, "paymentPlans"> {
+    groups: InternalGroup[];
     domain: mongoose.Types.ObjectId;
     id: mongoose.Types.ObjectId;
     privacy: ProductAccessType;

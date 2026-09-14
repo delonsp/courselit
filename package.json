@@ -1,81 +1,85 @@
 {
-  "name": "courselit",
-  "private": true,
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
-  "author": {
-    "name": "The CodeLit Team",
-    "email": "hi@codelit.dev"
-  },
-  "homepage": "",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/codelitdev/courselit"
-  },
-  "license": "MIT",
-  "scripts": {
-    "lint": "eslint packages apps/docs apps/web",
-    "prettier": "prettier --write packages apps docs *.md",
-    "build": "pnpm -r --filter=!@courselit/docs run build",
-    "clean": "pnpm -r run clean",
-    "ci:publish": "pnpm publish -r --no-git-checks",
-    "dev": "pnpm --filter @courselit/web dev",
-    "prepare": "husky",
-    "release": "./release.sh",
-    "test": "pnpm run test:media && NODE_OPTIONS='--experimental-vm-modules' SUPPRESS_JEST_WARNINGS=1 jest",
-    "test:watch": "NODE_OPTIONS='--experimental-vm-modules' SUPPRESS_JEST_WARNINGS=1 jest --watch",
-    "test:coverage": "NODE_OPTIONS='--experimental-vm-modules' SUPPRESS_JEST_WARNINGS=1 jest --coverage",
-    "test:media": "jest --config jest.media.config.cjs --runInBand"
-  },
-  "packageManager": "pnpm@10.17.0+sha512.fce8a3dd29a4ed2ec566fb53efbb04d8c44a0f05bc6f24a73046910fb9c3ce7afa35a0980500668fa3573345bd644644fa98338fa168235c80f4aa17aa17fbef",
-  "devDependencies": {
-    "@changesets/cli": "^2.29.4",
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/dompurify": "^3.2.0",
-    "@types/jest": "^29.5.14",
-    "eslint": "^8.14.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-import": "^2.26.0",
-    "eslint-plugin-react": "^7.34.1",
-    "eslint-plugin-react-hooks": "^4.5.0",
-    "eslint-plugin-unused-imports": "^2.0.0",
-    "husky": "^9.1.7",
-    "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0",
-    "lint-staged": "^15.2.2",
-    "mongodb-memory-server": "^10.1.4",
-    "prettier": "^3.0.2",
-    "tailwindcss": "^3.0.0",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.8.2"
-  },
-  "engines": {
-    "node": ">=18.0.0",
-    "pnpm": ">=8.0.0"
-  },
-  "engineStrict": true,
-  "lint-staged": {
-    "*.{ts,tsx,js,css,md}": "prettier --write packages apps docs *.md",
-    "*.{ts,tsx}": "eslint --quiet --cache --fix packages apps/docs apps/web"
-  },
-  "pnpm": {
-    "overrides": {
-      "prosemirror-model": "^1.22.3",
-      "prosemirror-view": "^1.34.2",
-      "@types/react": "^18.0.0",
-      "react": "^18.3.1",
-      "react-dom": "^18.3.1",
-      "typescript": "^4.9.5"
+    "name": "courselit",
+    "private": true,
+    "workspaces": [
+        "packages/*",
+        "apps/*"
+    ],
+    "author": {
+        "name": "The CodeLit Team",
+        "email": "hi@codelit.dev"
+    },
+    "homepage": "",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/codelitdev/courselit"
+    },
+    "license": "MIT",
+    "scripts": {
+        "lint": "eslint packages apps/docs && pnpm --filter @courselit/web lint",
+        "prettier": "prettier --write",
+        "build": "pnpm -r --filter=!@courselit/docs run build",
+        "clean": "pnpm -r run clean",
+        "ci:publish": "pnpm publish -r --no-git-checks",
+        "dev": "pnpm --filter @courselit/web dev",
+        "prepare": "husky",
+        "release": "./release.sh",
+        "test": "pnpm run test:media && pnpm run test:maintenance && NODE_OPTIONS='--experimental-vm-modules' SUPPRESS_JEST_WARNINGS=1 jest --runInBand",
+        "test:watch": "NODE_OPTIONS='--experimental-vm-modules' SUPPRESS_JEST_WARNINGS=1 jest --watch",
+        "test:coverage": "NODE_OPTIONS='--experimental-vm-modules' SUPPRESS_JEST_WARNINGS=1 jest --coverage",
+        "test:media": "jest --config jest.media.config.cjs --runInBand",
+        "test:maintenance": "jest --config jest.maintenance.config.cjs --runInBand",
+        "typecheck": "pnpm --filter '@courselit/web^...' run build && tsc -p apps/web/tsconfig.json --noEmit --incremental false"
+    },
+    "packageManager": "pnpm@10.17.0+sha512.fce8a3dd29a4ed2ec566fb53efbb04d8c44a0f05bc6f24a73046910fb9c3ce7afa35a0980500668fa3573345bd644644fa98338fa168235c80f4aa17aa17fbef",
+    "devDependencies": {
+        "@typescript-eslint/eslint-plugin": "5.62.0",
+        "@typescript-eslint/parser": "5.62.0",
+        "@changesets/cli": "^2.29.4",
+        "@testing-library/dom": "^10.4.0",
+        "@testing-library/jest-dom": "^6.6.3",
+        "@testing-library/react": "^16.3.0",
+        "@testing-library/user-event": "^14.6.1",
+        "@types/dompurify": "^3.2.0",
+        "@types/jest": "^29.5.14",
+        "eslint": "^8.14.0",
+        "eslint-config-prettier": "^8.5.0",
+        "eslint-plugin-import": "^2.26.0",
+        "eslint-plugin-react": "^7.34.1",
+        "eslint-plugin-react-hooks": "^4.5.0",
+        "eslint-plugin-unused-imports": "^2.0.0",
+        "husky": "^9.1.7",
+        "jest": "^29.7.0",
+        "jest-environment-jsdom": "^29.7.0",
+        "lint-staged": "^15.2.2",
+        "mongodb-memory-server": "^10.1.4",
+        "prettier": "^3.0.2",
+        "tailwindcss": "^3.0.0",
+        "ts-node": "^10.9.2",
+        "typescript": "5.8.3"
+    },
+    "engines": {
+        "node": ">=18.0.0",
+        "pnpm": ">=8.0.0"
+    },
+    "engineStrict": true,
+    "lint-staged": {
+        "*.{ts,tsx,js,css,md}": "prettier --write",
+        "*.{ts,tsx}": "eslint --quiet --cache --fix"
+    },
+    "pnpm": {
+        "overrides": {
+            "prosemirror-model": "^1.22.3",
+            "prosemirror-view": "^1.34.2",
+            "@types/react": "^18.0.0",
+            "react": "^18.3.1",
+            "react-dom": "^18.3.1",
+            "typescript": "5.8.3"
+        }
+    },
+    "dependencies": {
+        "@aws-sdk/client-s3": "^3.972.0",
+        "@aws-sdk/s3-request-presigner": "^3.972.0",
+        "dompurify": "^3.3.1"
     }
-  },
-  "dependencies": {
-    "@aws-sdk/client-s3": "^3.972.0",
-    "@aws-sdk/s3-request-presigner": "^3.972.0",
-    "dompurify": "^3.3.1"
-  }
 }

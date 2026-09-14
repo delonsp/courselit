@@ -232,7 +232,7 @@ export async function POST(req: NextRequest) {
             }
         } else {
             // Create new membership
-            membership = await MembershipModel.create({
+            const createdMembership: Membership = await MembershipModel.create({
                 domain: domain._id,
                 userId: user.userId,
                 entityId,
@@ -250,8 +250,10 @@ export async function POST(req: NextRequest) {
                     : "WooCommerce Purchase",
             });
 
+            membership = createdMembership;
+
             // Activate membership
-            await activateMembership(domain, membership, paymentPlan);
+            await activateMembership(domain, createdMembership, paymentPlan);
 
             info(`WooCommerce integration: Created and activated membership`, {
                 domain: domain.name,

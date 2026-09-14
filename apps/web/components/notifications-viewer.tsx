@@ -60,7 +60,7 @@ export function NotificationsViewer() {
         .setIsGraphQLEndpoint(true);
 
     useEffect(() => {
-        if (!profile.userId || !config.queueServer) {
+        if (!profile?.userId || !config.queueServer) {
             return;
         }
 

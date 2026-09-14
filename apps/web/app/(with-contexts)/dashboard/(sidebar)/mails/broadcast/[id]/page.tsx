@@ -525,7 +525,6 @@ export default function Page(props: {
                                     }}
                                     onChange={onFilterChange}
                                     disabled={!isEditable}
-                                    address={address}
                                 />
                             )}
                         </fieldset>

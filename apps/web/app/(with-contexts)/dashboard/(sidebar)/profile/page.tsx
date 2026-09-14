@@ -211,6 +211,7 @@ export default function Page() {
     };
 
     const saveEmailPreference = async function (state: boolean) {
+        if (!profile) return;
         setSubscribedToUpdates(state);
         const mutation = `
           mutation ($id: ID!, $subscribedToUpdates: Boolean) {
@@ -245,6 +246,8 @@ export default function Page() {
             });
         }
     };
+
+    if (!profile) return null;
 
     return (
         <DashboardContent breadcrumbs={breadcrumbs}>

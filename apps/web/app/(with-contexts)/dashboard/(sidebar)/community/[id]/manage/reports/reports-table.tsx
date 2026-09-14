@@ -256,7 +256,10 @@ export function ReportsTable({ communityId }: { communityId: string }) {
                         </TableHeader>
                         <TableBody>
                             {reports.map((report) => (
-                                <TableRow key={report.id} className="border-b">
+                                <TableRow
+                                    key={report.reportId}
+                                    className="border-b"
+                                >
                                     <TableCell className="text-sm text-gray-600 max-w-[200px] truncate">
                                         {report.content.content}
                                     </TableCell>

@@ -260,7 +260,7 @@ export async function updateCommunity({
     banner?: string;
     autoAcceptMembers?: boolean;
     joiningReasonText?: string;
-    featuredImage: Media;
+    featuredImage?: Media;
 }): Promise<Community> {
     checkIfAuthenticated(ctx);
 

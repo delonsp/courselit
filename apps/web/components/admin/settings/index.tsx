@@ -110,7 +110,9 @@ const Settings = (props: SettingsProps) => {
     const [settings, setSettings] = useState<Partial<SiteInfo>>({});
     const [newSettings, setNewSettings] = useState<Partial<SiteInfo>>({});
     const [apikeyPage, setApikeyPage] = useState(1);
-    const [apikeys, setApikeys] = useState([]);
+    const [apikeys, setApikeys] = useState<
+        { name: string; keyId: string; createdAt: number }[]
+    >([]);
     const [loading, setLoading] = useState(false);
     const selectedTab = [
         SITE_SETTINGS_SECTION_GENERAL,
@@ -370,8 +372,8 @@ const Settings = (props: SettingsProps) => {
         const query = `
         mutation {
             settings: updateSiteInfo(siteData: {
-                codeInjectionHead: "${encode(newSettings.codeInjectionHead)}",
-                codeInjectionBody: "${encode(newSettings.codeInjectionBody)}"
+                codeInjectionHead: "${encode(newSettings.codeInjectionHead || "")}",
+                codeInjectionBody: "${encode(newSettings.codeInjectionBody || "")}"
             }) {
                 settings {
                     title,
@@ -668,11 +670,7 @@ const Settings = (props: SettingsProps) => {
             setLoading(true);
             const fetchRequest = fetch.setPayload(query).build();
             await fetchRequest.exec();
-            setApikeys(
-                apikeys.filter(
-                    (item: Record<string, unknown>) => item.keyId !== keyId,
-                ),
-            );
+            setApikeys(apikeys.filter((item) => item.keyId !== keyId));
         } catch (e: any) {
             toast({
                 title: TOAST_TITLE_ERROR,
@@ -745,7 +743,10 @@ const Settings = (props: SettingsProps) => {
                                 </p>
                                 <Checkbox
                                     disabled={loading}
-                                    checked={newSettings.hideCourseLitBranding}
+                                    checked={
+                                        newSettings.hideCourseLitBranding ??
+                                        false
+                                    }
                                     onChange={(value: boolean) => {
                                         setNewSettings(
                                             Object.assign({}, newSettings, {
@@ -1186,46 +1187,37 @@ const Settings = (props: SettingsProps) => {
                                 setApikeyPage(value);
                             }}
                         >
-                            {apikeys.map(
-                                (
-                                    item: Record<string, unknown>,
-                                    index: number,
-                                ) => (
-                                    <TableRow key={item.name as string}>
-                                        <td className="py-4">{item.name}</td>
-                                        <td>
-                                            {new Date(
-                                                item.createdAt as number,
-                                            ).toLocaleDateString()}
-                                        </td>
-                                        <td align="right">
-                                            <Dialog2
-                                                title={
-                                                    APIKEY_REMOVE_DIALOG_HEADER
-                                                }
-                                                trigger={
-                                                    <Button variant="soft">
-                                                        {APIKEY_REMOVE_BTN}
-                                                    </Button>
-                                                }
-                                                okButton={
-                                                    <Button
-                                                        onClick={() =>
-                                                            removeApikey(
-                                                                item.keyId,
-                                                            )
-                                                        }
-                                                    >
-                                                        {APIKEY_REMOVE_BTN}
-                                                    </Button>
-                                                }
-                                            >
-                                                {APIKYE_REMOVE_DIALOG_DESC}
-                                            </Dialog2>
-                                        </td>
-                                    </TableRow>
-                                ),
-                            )}
+                            {apikeys.map((item, index: number) => (
+                                <TableRow key={item.keyId}>
+                                    <td className="py-4">{item.name}</td>
+                                    <td>
+                                        {new Date(
+                                            item.createdAt,
+                                        ).toLocaleDateString()}
+                                    </td>
+                                    <td align="right">
+                                        <Dialog2
+                                            title={APIKEY_REMOVE_DIALOG_HEADER}
+                                            trigger={
+                                                <Button variant="soft">
+                                                    {APIKEY_REMOVE_BTN}
+                                                </Button>
+                                            }
+                                            okButton={
+                                                <Button
+                                                    onClick={() =>
+                                                        removeApikey(item.keyId)
+                                                    }
+                                                >
+                                                    {APIKEY_REMOVE_BTN}
+                                                </Button>
+                                            }
+                                        >
+                                            {APIKYE_REMOVE_DIALOG_DESC}
+                                        </Dialog2>
+                                    </td>
+                                </TableRow>
+                            ))}
                         </TableBody>
                     </Table>
                     <Resources

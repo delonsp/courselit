@@ -10,6 +10,7 @@ const config: Config = {
     setupFilesAfterEnv: ["<rootDir>/setupTests.client.ts"],
     watchPathIgnorePatterns: ["globalConfig"],
     testPathIgnorePatterns: [
+        "\\.maintenance\\.test\\.",
         "/node_modules/",
         "/.next/",
         // Exclude MongoDB tests - they will be handled by the MongoDB config
@@ -50,7 +51,7 @@ const config: Config = {
         "@ui-lib/(.*)": "<rootDir>/ui-lib/$1",
         "@config/(.*)": "<rootDir>/config/$1",
         "@/models/(.*)": "<rootDir>/models/$1",
-        "\\.(css|less|scss|sass)$": "identity-obj-proxy",
+        "\\.(css|less|scss|sass)$": require.resolve("identity-obj-proxy"),
     },
     transform: {
         "^.+\\.(ts|tsx)$": [

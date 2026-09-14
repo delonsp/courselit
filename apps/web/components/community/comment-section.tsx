@@ -21,7 +21,7 @@ export default function CommentSection({
     communityId: string;
     postId: string;
     onPostUpdated: (postId: string, commentsCount: number) => void;
-    membership: Pick<Membership, "status" | "role" | "rejectionReason">;
+    membership?: Pick<Membership, "status" | "role" | "rejectionReason">;
 }) {
     const [comments, setComments] = useState<CommunityComment[]>([]);
     const [content, setContent] = useState("");
@@ -616,7 +616,7 @@ export default function CommentSection({
                 ))}
                 <div ref={commentsEndRef} />
             </div>
-            {!profile.name && (
+            {!profile?.name && (
                 <div className="text-center text-gray-500">
                     Complete your{" "}
                     <span className="underline">
@@ -625,7 +625,7 @@ export default function CommentSection({
                     to join this community or post here
                 </div>
             )}
-            {profile.name && (
+            {profile?.name && (
                 <div className="flex flex-col gap-2">
                     <Textarea
                         placeholder="Add a comment..."
