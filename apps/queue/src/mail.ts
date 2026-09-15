@@ -25,25 +25,21 @@ export async function sendMail({
     html: string;
 }) {
     if (resendClient) {
-        try {
-            await resendClient.emails.send({ from, to, subject, html });
-            if (process.env.NODE_ENV !== "production") {
-                // eslint-disable-next-line no-console
-                console.log(
-                    "Mail sent via Resend",
-                    from,
-                    to,
-                    subject,
-                    new Date(),
-                );
-            }
-            return;
-        } catch (err) {
-            if (process.env.NODE_ENV !== "production") {
-                // eslint-disable-next-line no-console
-                console.error("Resend send failed, falling back to SMTP", err);
-            }
+        const { data, error } = await resendClient.emails.send({
+            from,
+            to,
+            subject,
+            html,
+        });
+        if (error) {
+            throw new Error(`Resend rejected mail: ${error.name}`);
         }
+        if (!data?.id) {
+            throw new Error("Resend returned no message ID");
+        }
+        // An accepted request is not proof of inbox delivery.
+        // Do not fall back to SMTP on ambiguous failures: that can duplicate mail.
+        return;
     }
 
     await transporter.sendMail({ from, to, subject, html });

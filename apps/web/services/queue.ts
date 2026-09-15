@@ -42,13 +42,8 @@ if (mailHost && mailUser && mailPass && mailPort) {
     });
 } else {
     transporter = {
-        sendMail: async function ({
-            to,
-            from,
-            subject,
-            html,
-        }: Pick<MailProps, "to" | "subject" | "from"> & { html?: string }) {
-            console.log("Mail:", to, from, subject, html); // eslint-disable-line no-console
+        sendMail: async function () {
+            throw new Error("Email provider is not configured");
         },
     };
 }
@@ -56,18 +51,26 @@ if (mailHost && mailUser && mailPass && mailPort) {
 async function sendMailLocally({ to, from, subject, body }: MailProps) {
     if (resendClient) {
         try {
-            await resendClient.emails.send({
-                from,
-                to,
-                subject,
-                html: body,
-            });
-            info("Mail delivered via Resend", { to, subject });
+            const { data, error: resendError } = await resendClient.emails.send(
+                {
+                    from,
+                    to,
+                    subject,
+                    html: body,
+                },
+            );
+            if (resendError) {
+                throw new Error(`Resend rejected mail: ${resendError.name}`);
+            }
+            if (!data?.id) {
+                throw new Error("Resend returned no message ID");
+            }
+            info("Mail accepted by Resend", { messageId: data.id });
             return true;
-        } catch (err: any) {
-            error(`Error sending mail via Resend: ${err.message}`, {
-                stack: err.stack,
-            });
+        } catch {
+            error("Error sending mail via Resend");
+            // Do not switch providers after an ambiguous network failure.
+            return false;
         }
     }
 
@@ -123,13 +126,8 @@ export async function addMailJob({ to, from, subject, body }: MailProps) {
             to,
             subject,
         });
-    } catch (err) {
-        error(`Error adding mail job: ${err.message}`, {
-            to,
-            from,
-            subject,
-            body,
-        });
+    } catch {
+        error("Error adding mail job", { queueServer });
 
         const success = await sendMailLocally({ to, from, subject, body });
 

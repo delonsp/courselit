@@ -27,15 +27,21 @@ const worker = new Worker(
                     { jobId: job.id, to, subject },
                     "queue: sending mail via Resend",
                 );
-                await resendClient.emails.send({
+                const { data, error } = await resendClient.emails.send({
                     from,
                     to,
                     subject,
                     html: body,
                 });
+                if (error) {
+                    throw new Error(`Resend rejected mail: ${error.name}`);
+                }
+                if (!data?.id) {
+                    throw new Error("Resend returned no message ID");
+                }
                 logger.info(
-                    { jobId: job.id, to, subject },
-                    "queue: mail sent via Resend",
+                    { jobId: job.id, messageId: data.id },
+                    "queue: mail accepted by Resend",
                 );
                 return;
             }
@@ -54,8 +60,9 @@ const worker = new Worker(
                 { jobId: job.id, to, subject },
                 "queue: mail sent successfully via SMTP transporter",
             );
-        } catch (err: any) {
-            logger.error(err);
+        } catch (err) {
+            logger.error({ jobId: job.id }, "queue: mail send failed");
+            throw err;
         }
     },
     { connection: redis },
