@@ -42,3 +42,5 @@ report*.json
 
 # Jest files
 globalConfig.json
+# Generated PDF.js browser assets
+/apps/web/public/pdfjs/

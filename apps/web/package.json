@@ -3,8 +3,8 @@
     "version": "0.63.5",
     "private": true,
     "scripts": {
-        "dev": "next dev --turbopack",
-        "build": "next build",
+        "dev": "node scripts/copy-pdfjs.mjs && next dev --turbopack",
+        "build": "node scripts/copy-pdfjs.mjs && next build",
         "start": "next start",
         "lint": "eslint .",
         "prettier": "prettier --write **/*.ts"
@@ -66,6 +66,7 @@
         "next-auth": "^5.0.0-beta.29",
         "next-themes": "^0.4.6",
         "nodemailer": "^6.7.2",
+        "pdfjs-dist": "6.3.289",
         "pug": "^3.0.2",
         "razorpay": "^2.9.4",
         "react": "19.1.1",
@@ -84,7 +85,6 @@
         "zod": "^3.24.1"
     },
     "devDependencies": {
-        "autoprefixer": "10.4.21",
         "@shelf/jest-mongodb": "^5.2.2",
         "@types/bcryptjs": "^2.4.2",
         "@types/cookie": "^0.4.1",
@@ -93,6 +93,7 @@
         "@types/nodemailer": "^6.4.4",
         "@types/pug": "^2.0.6",
         "@types/react": "19.1.13",
+        "autoprefixer": "10.4.21",
         "eslint": "8.48.0",
         "eslint-config-next": "^15.5.4",
         "eslint-config-prettier": "^9.0.0",
