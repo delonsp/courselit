@@ -1,3 +1,4 @@
+import { normalizeBunnyEmbedUrl } from "@/lib/bunny/embed-url";
 import React, { useEffect, useRef, useState } from "react";
 import { UIConstants } from "@courselit/common-models";
 
@@ -349,7 +350,8 @@ const BunnyEmbed = ({
     }, [watermark, tampered]);
 
     const cornerStyle = WATERMARK_CORNERS[cornerIndex];
-    const iframeSrc = signedUrl ?? (signingResolved ? url : "");
+    const iframeSrc =
+        signedUrl ?? (signingResolved ? normalizeBunnyEmbedUrl(url) : "");
 
     return (
         <div ref={wrapperRef} className="aspect-video relative">

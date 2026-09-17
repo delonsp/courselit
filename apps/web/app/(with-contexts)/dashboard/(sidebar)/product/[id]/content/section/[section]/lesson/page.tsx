@@ -1,5 +1,10 @@
 "use client";
 
+import {
+    normalizeBunnyEmbedUrl,
+    normalizeLessonEmbedContent,
+} from "@/lib/bunny/embed-url";
+
 import { useState, useCallback, useEffect, useContext } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -239,7 +244,15 @@ export default function LessonPage() {
                     <div className="space-y-4">
                         <div className="flex items-center space-x-2">
                             <Input
-                                placeholder="e.g. https://iframe.mediadelivery.net/embed/..."
+                                placeholder="https://iframe.mediadelivery.net/embed/..."
+                                onBlur={() =>
+                                    setContent({
+                                        ...content,
+                                        value: normalizeBunnyEmbedUrl(
+                                            content.value,
+                                        ),
+                                    })
+                                }
                                 value={content.value}
                                 onChange={(e) => {
                                     setContent({ value: e.target.value });
@@ -277,7 +290,9 @@ export default function LessonPage() {
                                     <div className="aspect-video">
                                         <iframe
                                             className="w-full h-full rounded-lg"
-                                            src={content.value}
+                                            src={normalizeBunnyEmbedUrl(
+                                                content.value,
+                                            )}
                                             title="Video player"
                                             loading="lazy"
                                             allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
@@ -1016,7 +1031,9 @@ export default function LessonPage() {
             case Constants.LessonType.QUIZ:
                 return JSON.stringify(quizContent);
             default:
-                return JSON.stringify(content);
+                return JSON.stringify(
+                    normalizeLessonEmbedContent(lesson?.type || "", content),
+                );
         }
     };
 

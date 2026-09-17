@@ -1,3 +1,4 @@
+import { normalizeLessonEmbedContent } from "@/lib/bunny/embed-url";
 /**
  * Business logic for managing lessons
  */
@@ -150,7 +151,10 @@ export const createLesson = async (
             domain: ctx.subdomain._id,
             title: lessonData.title,
             type: lessonData.type,
-            content: JSON.parse(lessonData.content),
+            content: normalizeLessonEmbedContent(
+                lessonData.type,
+                JSON.parse(lessonData.content),
+            ),
             media: lessonData.media,
             downloadable: lessonData.downloadable,
             creatorId: ctx.user._id, // TODO: refactor this
@@ -193,7 +197,10 @@ export const updateLesson = async (
 
     for (const key of Object.keys(lessonData)) {
         if (key === "content") {
-            lesson.content = JSON.parse(lessonData.content);
+            lesson.content = normalizeLessonEmbedContent(
+                lesson.type,
+                JSON.parse(lessonData.content),
+            );
         } else {
             lesson[key] = lessonData[key];
         }
