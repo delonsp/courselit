@@ -134,7 +134,21 @@ export const LessonViewer = ({
         }
     };
 
+    const administrativePreview =
+        checkPermission(profile.permissions, [permissions.manageAnyCourse]) &&
+        !profile.purchases.some(
+            (purchase) => purchase.courseId === lesson?.courseId,
+        );
+
     const markCompleteAndNext = async () => {
+        if (administrativePreview) {
+            router.push(
+                lesson!.nextLesson
+                    ? `/course/${slug}/${lesson!.courseId}/${lesson!.nextLesson}`
+                    : "/dashboard/my-content",
+            );
+            return;
+        }
         const query = `
         mutation {
             result: markLessonCompleted(id: "${lesson!.lessonId}")
@@ -423,8 +437,13 @@ export const LessonViewer = ({
                         >
                             {lesson.nextLesson ? (
                                 <div className="flex gap-1 items-center">
-                                    {COURSE_PROGRESS_NEXT} <ArrowRight />
+                                    {administrativePreview
+                                        ? "Próxima aula"
+                                        : COURSE_PROGRESS_NEXT}{" "}
+                                    <ArrowRight />
                                 </div>
+                            ) : administrativePreview ? (
+                                "Voltar ao meu conteúdo"
                             ) : (
                                 COURSE_PROGRESS_FINISH
                             )}

@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { isEnrolled, isLessonCompleted } from "@ui-lib/utils";
 import { CheckCircled, Circle, Lock } from "@courselit/icons";
 import { SIDEBAR_TEXT_COURSE_ABOUT } from "@ui-config/strings";
-import { Profile, Constants } from "@courselit/common-models";
+import { Profile, Constants, UIConstants } from "@courselit/common-models";
 import {
     ComponentScaffoldMenuItem,
     ComponentScaffold,
@@ -12,6 +12,7 @@ import {
 } from "@components/public/scaffold";
 import { ProfileContext, SiteInfoContext } from "@components/contexts";
 import { CourseFrontend, GroupWithLessons } from "./helpers";
+import { checkPermission } from "@courselit/utils";
 
 export default function ProductPage({
     product,
@@ -138,6 +139,12 @@ export function isGroupAccessibleToUser(
     profile: Profile,
     group: GroupWithLessons,
 ): boolean {
+    if (
+        checkPermission(profile.permissions, [
+            UIConstants.permissions.manageAnyCourse,
+        ])
+    )
+        return true;
     if (!group.drip || !group.drip.status) return true;
 
     if (!Array.isArray(profile.purchases)) return false;

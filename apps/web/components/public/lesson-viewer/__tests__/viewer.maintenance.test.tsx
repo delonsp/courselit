@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { LessonViewer } from "..";
 
 let mockLesson: {
@@ -8,12 +8,15 @@ let mockLesson: {
     courseId: string;
     title: string;
     type: string;
+    nextLesson?: string;
     content?: unknown;
     media?: { file?: string; originalFileName?: string };
 };
 
+const mockPush = jest.fn();
+const mockExec = jest.fn();
 jest.mock("next/navigation", () => ({
-    useRouter: () => ({ push: jest.fn() }),
+    useRouter: () => ({ push: mockPush }),
 }));
 jest.mock("@/app/(with-contexts)/helpers", () => ({
     getUserProfile: jest.fn(),
@@ -25,13 +28,14 @@ jest.mock("@courselit/icons", () => ({
     ArrowDownward: () => null,
 }));
 jest.mock("@courselit/utils", () => ({
-    checkPermission: () => false,
+    checkPermission: (actual, desired) =>
+        actual.some((x) => desired.includes(x)),
     FetchBuilder: jest.fn().mockImplementation(() => {
         const builder = {
             setUrl: () => builder,
             setPayload: () => builder,
             setIsGraphQLEndpoint: () => builder,
-            build: () => ({ exec: async () => ({ lesson: mockLesson }) }),
+            build: () => ({ exec: mockExec }),
         };
         return builder;
     }),
@@ -41,7 +45,7 @@ jest.mock("@courselit/components-library", () => ({
         <pre data-testid="text-content">{JSON.stringify(json)}</pre>
     ),
     Link: ({ href, children }) => <a href={href}>{children}</a>,
-    Button2: ({ children }) => <button>{children}</button>,
+    Button2: ({ children, ...props }) => <button {...props}>{children}</button>,
     Skeleton: () => <div />,
     Form: ({ children }) => <form>{children}</form>,
     FormSubmit: ({ text }) => <button>{text}</button>,
@@ -85,6 +89,12 @@ function renderViewer() {
 }
 
 beforeEach(() => {
+    profile.permissions = [];
+    profile.purchases = [];
+    mockPush.mockClear();
+    mockExec
+        .mockReset()
+        .mockImplementation(async () => ({ lesson: mockLesson }));
     mockLesson = {
         lessonId: "lesson",
         courseId: "course",
@@ -159,4 +169,42 @@ test("legacy quiz questions render without optional passing-grade metadata", asy
     renderViewer();
     expect(await screen.findByText("1. Choose the right answer")).toBeTruthy();
     expect(screen.getByRole("checkbox")).toBeTruthy();
+});
+
+test("an admin without enrollment can advance without a completion mutation", async () => {
+    profile.permissions = ["course:manage_any"] as never[];
+    mockLesson.nextLesson = "next";
+    renderViewer();
+    fireEvent.click(
+        await screen.findByRole("button", { name: "Próxima aula" }),
+    );
+    expect(mockPush).toHaveBeenCalledWith("/course/course/course/next");
+    expect(mockExec).toHaveBeenCalledTimes(1);
+});
+
+test("an admin without enrollment can finish browsing without a completion mutation", async () => {
+    profile.permissions = ["course:manage_any"] as never[];
+    renderViewer();
+    fireEvent.click(
+        await screen.findByRole("button", { name: "Voltar ao meu conteúdo" }),
+    );
+    expect(mockPush).toHaveBeenCalledWith("/dashboard/my-content");
+    expect(mockExec).toHaveBeenCalledTimes(1);
+});
+
+test("an enrolled admin retains the normal completion action", async () => {
+    profile.permissions = ["course:manage_any"] as never[];
+    profile.purchases = [{ courseId: "course" }] as never[];
+    mockExec.mockImplementation(async () => ({
+        lesson: mockLesson,
+        result: true,
+    }));
+    renderViewer();
+    fireEvent.click(
+        await screen.findByRole("button", { name: "Concluir e finalizar" }),
+    );
+    await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith("/dashboard/my-content"),
+    );
+    expect(mockExec).toHaveBeenCalledTimes(2);
 });

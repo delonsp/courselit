@@ -635,6 +635,32 @@ async function getUserContentInternal(ctx: GQLContext, user: User) {
         status: Constants.MembershipStatus.ACTIVE,
     });
 
+    // Administrative access follows the current permission, without creating
+    // enrollments, purchases or customer activity for every new course.
+    if (checkPermission(user.permissions, [permissions.manageAnyCourse])) {
+        const courses = await CourseModel.find({
+            domain: ctx.subdomain._id,
+            type: Constants.CourseType.COURSE,
+        });
+        const enrolledCourses = new Set(
+            memberships
+                .filter(
+                    (item) =>
+                        item.entityType ===
+                        Constants.MembershipEntityType.COURSE,
+                )
+                .map((item) => item.entityId),
+        );
+        for (const course of courses) {
+            if (!enrolledCourses.has(course.courseId)) {
+                memberships.push({
+                    entityType: Constants.MembershipEntityType.COURSE,
+                    entityId: course.courseId,
+                } as Membership);
+            }
+        }
+    }
+
     const content: Record<string, unknown>[] = [];
 
     for (const membership of memberships) {
@@ -663,10 +689,11 @@ async function getUserContentInternal(ctx: GQLContext, user: User) {
                         slug: course.slug,
                         type: course.type,
                         totalLessons: course.lessons.length,
-                        completedLessonsCount: user.purchases.find(
-                            (progress: Progress) =>
-                                progress.courseId === course.courseId,
-                        )?.completedLessons.length,
+                        completedLessonsCount:
+                            user.purchases.find(
+                                (progress: Progress) =>
+                                    progress.courseId === course.courseId,
+                            )?.completedLessons?.length ?? 0,
                         featuredImage: course.featuredImage,
                         certificateId: user.purchases.find(
                             (progress: Progress) =>
