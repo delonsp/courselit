@@ -395,6 +395,11 @@ export const ERROR_GROUP_NEW_LESSON_WITHOUT_SAVE =
 export const LABEL_GROUP_COLLAPSE = "Mostrar expandido";
 export const SEARCH_TEXTBOX_PLACEHOLDER = "Buscar";
 export const PAGE_TITLE_404 = "Não encontrado";
+export const PAGE_NOT_FOUND_TITLE = "Página não encontrada";
+export const PAGE_NOT_FOUND_DESCRIPTION =
+    "O endereço que você abriu não existe ou foi alterado.";
+export const PAGE_NOT_FOUND_HOME = "Página inicial";
+export const PAGE_NOT_FOUND_MY_COURSES = "Meus cursos";
 export const MEDIA_PUBLIC = "Disponível publicamente";
 export const MEDIA_DIRECT_URL = "URL Direta";
 export const MEDIA_URL_COPIED = "Copiado para a área de transferência";

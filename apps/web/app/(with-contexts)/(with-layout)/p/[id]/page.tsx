@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import type { Metadata, ResolvingMetadata } from "next";
 import { Media } from "@courselit/common-models";
 import { notFound } from "next/navigation";
+import { PAGE_NOT_FOUND_TITLE } from "@ui-config/strings";
 
 type Props = {
     params: Promise<{
@@ -30,7 +31,7 @@ export async function generateMetadata(
 
     if (!page) {
         return {
-            title: "Page not found",
+            title: PAGE_NOT_FOUND_TITLE,
         };
     }
 
