@@ -165,6 +165,18 @@ export const LOGIN_NO_CODE = "Não recebeu o código?";
 export const BTN_LOGIN_GET_CODE = "Obter código";
 export const BTN_LOGIN_CODE_INTIMATION = "Digite o código enviado para";
 export const LOGIN_FORM_DISCLAIMER = "Ao enviar, você aceita os ";
+export const LOGIN_FORM_TERMS_LINK = "Termos de Uso";
+export const LOGIN_EMAIL_PLACEHOLDER = "Digite seu e-mail";
+export const LOGIN_CODE_PLACEHOLDER = "Código recebido por e-mail";
+export const LOGIN_ERROR_SIGNIN =
+    "Não foi possível entrar. Confira o código ou peça um novo.";
+export const LOGIN_ERROR_REQUEST_CODE = "Não foi possível enviar o código.";
+export const LOGIN_ERROR_UNEXPECTED =
+    "Ocorreu um erro inesperado. Tente novamente.";
+export const LOGIN_ERROR_RECAPTCHA_UNAVAILABLE =
+    "Verificação de segurança indisponível. Tente novamente mais tarde.";
+export const LOGIN_ERROR_RECAPTCHA_FAILED =
+    "A verificação de segurança falhou. Tente novamente.";
 export const SIGNUP_SECTION_HEADER = "Criar uma conta";
 export const SIGNUP_SECTION_BUTTON = "Entrar";
 export const MEDIA_MANAGER_PAGE_HEADING = "Mídia";

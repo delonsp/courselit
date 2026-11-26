@@ -28,6 +28,14 @@ import {
     LOGIN_FORM_DISCLAIMER,
     LOADING,
     TOAST_TITLE_ERROR,
+    LOGIN_FORM_TERMS_LINK,
+    LOGIN_EMAIL_PLACEHOLDER,
+    LOGIN_CODE_PLACEHOLDER,
+    LOGIN_ERROR_SIGNIN,
+    LOGIN_ERROR_REQUEST_CODE,
+    LOGIN_ERROR_UNEXPECTED,
+    LOGIN_ERROR_RECAPTCHA_UNAVAILABLE,
+    LOGIN_ERROR_RECAPTCHA_FAILED,
 } from "@/ui-config/strings";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
@@ -64,8 +72,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
             if (!executeRecaptcha) {
                 toast({
                     title: TOAST_TITLE_ERROR,
-                    description:
-                        "reCAPTCHA service not available. Please try again later.",
+                    description: LOGIN_ERROR_RECAPTCHA_UNAVAILABLE,
                     variant: "destructive",
                 });
                 setLoading(false);
@@ -76,8 +83,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
             if (!recaptchaToken) {
                 toast({
                     title: TOAST_TITLE_ERROR,
-                    description:
-                        "reCAPTCHA validation failed. Please try again.",
+                    description: LOGIN_ERROR_RECAPTCHA_FAILED,
                     variant: "destructive",
                 });
                 setLoading(false);
@@ -103,7 +109,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
                 ) {
                     toast({
                         title: TOAST_TITLE_ERROR,
-                        description: `reCAPTCHA verification failed. ${recaptchaData.score ? `Score: ${recaptchaData.score.toFixed(2)}.` : ""} Please try again.`,
+                        description: LOGIN_ERROR_RECAPTCHA_FAILED,
                         variant: "destructive",
                     });
                     setLoading(false);
@@ -113,8 +119,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
                 console.error("Error during reCAPTCHA verification:", err);
                 toast({
                     title: TOAST_TITLE_ERROR,
-                    description:
-                        "reCAPTCHA verification failed. Please try again.",
+                    description: LOGIN_ERROR_RECAPTCHA_FAILED,
                     variant: "destructive",
                 });
                 setLoading(false);
@@ -135,7 +140,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
             } else {
                 toast({
                     title: TOAST_TITLE_ERROR,
-                    description: resp.error || "Failed to request code.",
+                    description: resp.error || LOGIN_ERROR_REQUEST_CODE,
                     variant: "destructive",
                 });
             }
@@ -143,7 +148,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
             console.error("Error during requestCode:", err);
             toast({
                 title: TOAST_TITLE_ERROR,
-                description: "An unexpected error occurred. Please try again.",
+                description: LOGIN_ERROR_UNEXPECTED,
                 variant: "destructive",
             });
         } finally {
@@ -161,7 +166,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
                 redirect: false,
             });
             if (response?.error) {
-                setError(`Can't sign you in at this time`);
+                setError(LOGIN_ERROR_SIGNIN);
             } else {
                 window.location.href =
                     redirectTo ||
@@ -187,8 +192,8 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
 
     return (
         <Section theme={theme.theme}>
-            <div className="flex flex-col gap-4 min-h-[80vh]">
-                <div className="flex justify-center grow items-center px-4 mx-auto lg:max-w-[1200px] w-full">
+            <div className="flex flex-col gap-4 min-h-[60vh] sm:min-h-[80vh]">
+                <div className="flex justify-center grow items-start pt-8 sm:items-center sm:pt-0 px-4 mx-auto lg:max-w-[1200px] w-full">
                     <div className="flex flex-col">
                         {error && (
                             <div
@@ -215,8 +220,9 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
                                 >
                                     <Input
                                         type="email"
+                                        autoComplete="email"
                                         value={email}
-                                        placeholder="Enter your email"
+                                        placeholder={LOGIN_EMAIL_PLACEHOLDER}
                                         required={true}
                                         onChange={(e) =>
                                             setEmail(e.target.value)
@@ -231,7 +237,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
                                         {LOGIN_FORM_DISCLAIMER}
                                         <Link href="/p/terms">
                                             <span className="underline">
-                                                Terms
+                                                {LOGIN_FORM_TERMS_LINK}
                                             </span>
                                         </Link>
                                     </Caption>
@@ -268,8 +274,10 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string }) {
                                 >
                                     <Input
                                         type="text"
+                                        inputMode="numeric"
+                                        autoComplete="one-time-code"
                                         value={code}
-                                        placeholder="Code"
+                                        placeholder={LOGIN_CODE_PLACEHOLDER}
                                         required={true}
                                         onChange={(e) =>
                                             setCode(e.target.value)

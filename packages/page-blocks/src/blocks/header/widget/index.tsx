@@ -64,10 +64,10 @@ export default function Widget({
 
     const mainContent = (
         <div className={`flex justify-between items-center w-full`}>
-            <AppLink href="/" className="!no-underline">
-                <div className="flex items-center">
+            <AppLink href="/" className="!no-underline min-w-0">
+                <div className="flex items-center min-w-0">
                     {state.siteinfo.logo && (
-                        <div className="mr-2">
+                        <div className="mr-2 shrink-0">
                             <Image
                                 alt={state.siteinfo.logo.caption}
                                 src={state.siteinfo.logo.file}
@@ -77,7 +77,10 @@ export default function Widget({
                             />
                         </div>
                     )}
-                    <Header4 theme={overiddenTheme}>
+                    <Header4
+                        theme={overiddenTheme}
+                        className="min-w-0 break-words max-sm:!text-lg max-sm:!leading-tight"
+                    >
                         {state.siteinfo.title}
                     </Header4>
                 </div>
@@ -108,7 +111,7 @@ export default function Widget({
                             />
                         ))}
             </div>
-            <div className="flex gap-4 items-center">
+            <div className="flex gap-2 sm:gap-4 items-center shrink-0">
                 {settings.githubRepo && (
                     <div className="lg:!block hidden">
                         <AppLink
@@ -183,7 +186,7 @@ export default function Widget({
                                             theme={overiddenTheme}
                                             className="!no-underline"
                                         >
-                                            Dashboard
+                                            Minha área
                                         </PrimitiveLink>
                                     </AppLink>
                                 </MenuItem2>
@@ -199,7 +202,7 @@ export default function Widget({
                                         theme={overiddenTheme}
                                         className="!no-underline"
                                     >
-                                        {state.auth.guest ? "Login" : "Logout"}
+                                        {state.auth.guest ? "Entrar" : "Sair"}
                                     </PrimitiveLink>
                                 </AppLink>
                             </MenuItem2>

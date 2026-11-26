@@ -34,7 +34,7 @@ const MobileNav = (props: MobileNavSettings) => {
                     className="lg:!hidden"
                 >
                     <MenuIcon className="h-4 w-4" />
-                    <span className="sr-only">Toggle Menu</span>
+                    <span className="sr-only">Abrir menu</span>
                 </Button>
             }
             side="right"
@@ -57,7 +57,12 @@ const MobileNav = (props: MobileNavSettings) => {
                             />
                         </div>
                     )}
-                    <Header4 theme={theme}>{props.title}</Header4>
+                    <Header4
+                        theme={theme}
+                        className="max-sm:!text-lg max-sm:!leading-tight"
+                    >
+                        {props.title}
+                    </Header4>
                 </div>
             </AppLink>
             <ul
@@ -92,13 +97,13 @@ const MobileNav = (props: MobileNavSettings) => {
                                     setOpen(false);
                                 }}
                                 isButton={false}
-                                label="Dashboard"
+                                label="Minha área"
                             />
                         )}
                         <PageLink
                             theme={theme}
                             href={isGuest ? "/login" : "/logout"}
-                            label={isGuest ? "Login" : "Logout"}
+                            label={isGuest ? "Entrar" : "Sair"}
                             linkFontWeight={props.linkFontWeight}
                             onClick={() => {
                                 setOpen(false);
