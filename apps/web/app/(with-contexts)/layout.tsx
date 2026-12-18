@@ -3,7 +3,7 @@ import React from "react";
 import { auth } from "@/auth";
 import { headers } from "next/headers";
 import { getFullSiteSetup } from "@ui-lib/utils";
-import { getAddressFromHeaders } from "@/app/actions";
+import { getAddressFromHeaders, getInternalAddress } from "@/app/actions";
 import { defaultState } from "@components/default-state";
 import { decode } from "base-64";
 import { ServerConfig, SiteInfo } from "@courselit/common-models";
@@ -13,10 +13,14 @@ export default async function Layout({
 }: {
     children: React.ReactNode;
 }) {
+    // `address` vai para o navegador (contexto React): tem de ser o publico.
+    // A busca dos dados roda no servidor e usa o endereco interno, sem passar
+    // pelo Traefik (ver getInternalAddress em app/actions.ts).
     const address = await getAddressFromHeaders(headers);
+    const internalAddress = await getInternalAddress(headers);
     const session = await auth();
 
-    const siteSetup = await getFullSiteSetup(address);
+    const siteSetup = await getFullSiteSetup(internalAddress);
     const config: ServerConfig = {
         turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || "",
         queueServer: process.env.QUEUE_SERVER || "",

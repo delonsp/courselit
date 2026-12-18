@@ -7,14 +7,14 @@ import { FetchBuilder } from "@courselit/utils";
 import { notFound } from "next/navigation";
 import LayoutWithSidebar from "./layout-with-sidebar";
 import { getProduct } from "./helpers";
-import { getAddressFromHeaders } from "@/app/actions";
+import { getInternalAddress } from "@/app/actions";
 
 export async function generateMetadata(
     props: { params: Promise<{ slug: string; id: string }> },
     parent: ResolvingMetadata,
 ): Promise<Metadata> {
     const params = await props.params;
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const siteInfo = await getFullSiteSetup(address);
 
     if (!siteInfo) {
@@ -60,7 +60,7 @@ export default async function Layout(props: {
 
     const { id } = params;
     const session = await auth();
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const product = await getProduct(id, address);
 
     return (

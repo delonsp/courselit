@@ -1,5 +1,5 @@
 import { getFullSiteSetup, getPage } from "@ui-lib/utils";
-import { getAddressFromHeaders } from "@/app/actions";
+import { getInternalAddress } from "@/app/actions";
 import ClientSidePage from "./client-side-page";
 import { headers } from "next/headers";
 import type { Metadata, ResolvingMetadata } from "next";
@@ -18,7 +18,7 @@ export async function generateMetadata(
     parent: ResolvingMetadata,
 ): Promise<Metadata> {
     const params = await props.params;
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const [siteInfo, page] = await Promise.all([
         getFullSiteSetup(address),
         getPage(address, params.id),
@@ -77,7 +77,7 @@ export async function generateMetadata(
 
 export default async function Page(props: Props) {
     const params = await props.params;
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const [siteInfo, page] = await Promise.all([
         getFullSiteSetup(address),
         getPage(address, params.id),

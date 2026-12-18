@@ -4,14 +4,14 @@ import { FetchBuilder } from "@courselit/utils";
 import { headers } from "next/headers";
 import { getSiteInfo } from "@ui-lib/utils";
 import { Course } from "@courselit/common-models";
-import { getAddressFromHeaders } from "@/app/actions";
+import { getInternalAddress } from "@/app/actions";
 
 export async function generateMetadata(
     props: { params: Promise<{ id: string }> },
     parent: ResolvingMetadata,
 ): Promise<Metadata> {
     const params = await props.params;
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const [product, siteInfo] = await Promise.all([
         getProduct(params.id, address),
         getSiteInfo(address),

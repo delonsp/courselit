@@ -1,6 +1,6 @@
 import { Caption, Header1, Section, Text1 } from "@courselit/page-primitives";
 import { formattedLocaleDate, getFullSiteSetup } from "@ui-lib/utils";
-import { getAddressFromHeaders } from "@/app/actions";
+import { getInternalAddress } from "@/app/actions";
 import { headers } from "next/headers";
 import { ProductWithAdminProps } from "@/hooks/use-product";
 import { FetchBuilder } from "@courselit/utils";
@@ -22,7 +22,7 @@ export default async function ProductPage(props: {
     params: Promise<{ slug: string; id: string }>;
 }) {
     const params = await props.params;
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const [product, siteInfo] = await Promise.all([
         getProduct(address, params.id),
         getFullSiteSetup(address),

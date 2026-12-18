@@ -1,12 +1,12 @@
 import { getFullSiteSetup } from "@ui-lib/utils";
-import { getAddressFromHeaders } from "@/app/actions";
+import { getInternalAddress } from "@/app/actions";
 import ClientSidePage from "./p/[id]/client-side-page";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import FirstRunPopup from "./first-run-popup";
 
 export async function generateMetadata(): Promise<Metadata> {
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const siteInfo = await getFullSiteSetup(address, "homepage");
     if (!siteInfo) {
         return {
@@ -58,7 +58,7 @@ export default async function Page({
 }: {
     searchParams: Promise<{ firstrun?: string }>;
 }) {
-    const address = await getAddressFromHeaders(headers);
+    const address = await getInternalAddress(headers);
     const siteInfo = await getFullSiteSetup(address, "homepage");
     if (!siteInfo) {
         return null;
